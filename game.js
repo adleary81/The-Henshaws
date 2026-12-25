@@ -5395,6 +5395,7 @@ function tickList({ done, just = 0, locked: locked2 = () => false, extra = "", t
         e.stopPropagation();
         go();
       });
+      for (const ev of ["pointerup", "touchend", "click"]) el.addEventListener(ev, () => go(), { passive: true });
     };
     const arm = (ms) => setTimeout(() => {
       ready3 = true;
@@ -5635,6 +5636,7 @@ async function startLevel(n, opts = {}) {
   }
   const hero = await heroCard(n);
   if (l.href) {
+    leaving = true;
     location.href = `${l.href}?who=${who}&from=hub`;
     return;
   }
@@ -5788,6 +5790,7 @@ function heroCard(n) {
   });
 }
 var curN = 0;
+var leaving = false;
 var quit = () => {
   clearHolds();
   hint("");
@@ -5893,6 +5896,29 @@ requestAnimationFrame((t) => {
   last = t;
   loop(t);
 });
+{
+  let idle = 0;
+  setInterval(() => {
+    const vis = (id) => {
+      const e = document.getElementById(id);
+      return !!(e && e.isConnected);
+    };
+    const busy = document.hidden || !!current || vis("tick64") || vis("hero64") || vis("errbox") || !!document.querySelector("video") || $("hub").classList.contains("show") || $("card").classList.contains("show") || watch.open || leaving;
+    idle = busy ? 0 : idle + 1;
+    if (idle >= 10) {
+      idle = 0;
+      console.warn("safety net: nothing on screen, back to the levels");
+      try {
+        clearHolds();
+        hideCard();
+        curtain(false);
+        showHub("levels");
+      } catch (e) {
+        location.reload();
+      }
+    }
+  }, 1e3);
+}
 window.__hs = { startLevel, showHub, tick: (n) => ticked(n), save, get current() {
   return current;
 }, input };
