@@ -1025,7 +1025,14 @@ function playOne(src, opts) {
     v.addEventListener("webkitendfullscreen", () => {
       if (!done && !opts.film) end("skip");
     });
-    let lastT = -1, still = 0;
+    let lastT = -1, still = 0, lastProg = Date.now();
+    const busy = document.createElement("div");
+    busy.textContent = "LOADING\u2026";
+    busy.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:13px "Russo One",sans-serif;letter-spacing:.12em;color:#bff8ff;text-shadow:0 0 6px #00d0ff;display:none;pointer-events:none';
+    wrap.appendChild(busy);
+    v.addEventListener("progress", () => {
+      lastProg = Date.now();
+    });
     const watch2 = setInterval(() => {
       if (done) {
         clearInterval(watch2);
@@ -1041,7 +1048,8 @@ function playOne(src, opts) {
       if (tap.style.display === "block") return;
       still = Math.abs(v.currentTime - lastT) < 0.01 ? still + 1 : 0;
       lastT = v.currentTime;
-      if (still >= 30) end("error");
+      busy.style.display = still >= 2 && v.readyState < 3 ? "block" : "none";
+      if (still >= 30 && Date.now() - lastProg > 15e3) end("error");
     }, 500);
   });
 }
@@ -5662,7 +5670,7 @@ function heroCard(n) {
     if (n === 2) {
       const order = ["adam", "nathan", "adz"];
       let sel2 = Math.max(0, order.indexOf(save.busWho || "adam"));
-      el.innerHTML = `<div class="h64t">PICK YOUR HENSHAW</div><div class="h64sub">WHO RIDES THE NIGHT BUS?</div><div class="h64row">${order.map((w2) => `<button class="h64c" data-w="${w2}"><span class="h64face f-${w2}"></span><b>${HEROES[w2][0]}</b><i>${HEROES[w2][1]}</i></button>`).join("")}</div><div class="h64tip">TAP ONE \xB7 OR \u25C0 \u25B6 AND SPACE</div>`;
+      el.innerHTML = `<div class="h64t">PICK YOUR HENSHAW</div><div class="h64sub">WHO RIDES THE NIGHT BUS?</div><div class="h64row">${order.map((w2) => `<button class="h64c" data-w="${w2}"><span class="h64face f-${w2}"></span><b>${HEROES[w2][0]}</b><i>${HEROES[w2][1]}</i></button>`).join("")}</div><div class="h64tip">${matchMedia("(pointer: coarse)").matches ? "TAP ONE" : "TAP ONE \xB7 OR \u25C0 \u25B6 AND SPACE"}</div>`;
       const btns = [...el.querySelectorAll(".h64c")];
       el.querySelectorAll(".h64face").forEach((x) => x.style.backgroundImage = `url(${PORTRAIT(x.className.match(/f-(\w+)/)[1])})`);
       const mark = () => btns.forEach((b, i) => b.classList.toggle("sel", i === sel2));
