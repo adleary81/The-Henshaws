@@ -1507,12 +1507,35 @@ var l1_house_default = { async start(ctx0) {
     return nathanSeen <= 1 ? "NATHAN: \u201CHey, boy wonder, how\u2019s it going? Still collecting cans? You know they invented bins, right?\u201D" : GOAL - got <= 3 ? "NATHAN: \u201CBoy wonder! Nearly there. Keep going, the tree\u2019s counting on you.\u201D" : "NATHAN: \u201CBoy wonder! Keep going, the tree\u2019s counting on you.\u201D";
   }
   let nathanSeen = 0, garethT = -99;
+  const losRay = new THREE.Raycaster(), losO = new THREE.Vector3(), losT = new THREE.Vector3();
+  const sees = (x, y, z) => {
+    const p = me.position;
+    losO.set(p.x, p.y + 1.3, p.z);
+    losT.set(x, y, z).sub(losO);
+    const L = losT.length();
+    if (L < 0.4) return true;
+    losRay.set(losO, losT.normalize());
+    losRay.near = 0;
+    losRay.far = L - 0.3;
+    return losRay.intersectObjects(solids, false).length === 0;
+  };
+  const onFloorOf = (a) => Math.abs(me.position.y - a.position.y) < 0.5;
+  const inNathansRoom = () => {
+    const p = me.position, n = people.nathan;
+    return !!n && onFloorOf(n) && p.x > -3.96 && p.x < -1.3 && p.z > -6.95 && p.z < -3.55;
+  };
+  const canHear = (key) => {
+    const a = people[key];
+    if (!a) return false;
+    if (key === "nathan" && !inNathansRoom()) return false;
+    return onFloorOf(a) && sees(a.position.x, a.position.y + 1.5, a.position.z);
+  };
   function greetMate(key, dt) {
     const a = people[key], G = greets[key];
     if (!a || phase !== "house" || state !== "play") return;
     const model = a.userData.model;
     if (!model) return;
-    const p = me.position, dx = p.x - a.position.x, dz = p.z - a.position.z, near = Math.hypot(dx, dz) < G.r && Math.abs(p.y - a.position.y) < 1.2;
+    const p = me.position, dx = p.x - a.position.x, dz = p.z - a.position.z, near = Math.hypot(dx, dz) < G.r && Math.abs(p.y - a.position.y) < 1.2 && canHear(key);
     if (G.yaw === null) G.yaw = a.rotation.y;
     const want = near ? Math.atan2(dx, dz) : G.yaw;
     let d = want - a.rotation.y;
@@ -1933,19 +1956,19 @@ var l1_house_default = { async start(ctx0) {
       const [, s_, d_] = sayQ.shift();
       say(s_, d_);
     }
-    if (!sawGareth && floorOf(p.y + 0.1) === 1 && Math.hypot(p.x - GX, p.z - GZ) < 2.6) {
+    if (!sawGareth && floorOf(p.y + 0.1) === 1 && Math.abs(p.y - GY) < 0.5 && Math.hypot(p.x - GX, p.z - GZ) < 2.6 && sees(GX, GY + 1, GZ)) {
       sawGareth = true;
       say("ADAM: \u201CGareth\u2019s asleep. That gives me three hours before he bins the cans.\u201D", 4.2);
       garethT = t;
     }
-    if (sawGareth && state === "play" && t - garethT > 25 && floorOf(p.y + 0.1) === 1 && Math.hypot(p.x - GX, p.z - GZ) < 1.8) {
+    if (sawGareth && state === "play" && t - garethT > 25 && floorOf(p.y + 0.1) === 1 && Math.abs(p.y - GY) < 0.5 && Math.hypot(p.x - GX, p.z - GZ) < 1.8 && sees(GX, GY + 1, GZ)) {
       garethT = t;
       say(["GARETH (ASLEEP): \u201CMmf\u2026 six Stellas\u2026 s\u2019fine\u2026\u201D", "GARETH (ASLEEP): \u201CZzz\u2026 bin day\u2026 all of it\u2026\u201D", "GARETH (ASLEEP): \u201CWho\u2019s that\u2026? Zzz.\u201D"][Math.random() * 3 | 0], 2.6);
     }
-    if (people.nathan && objective !== "nathan" && greets.nathan.t > 4.6 && Math.hypot(p.x - people.nathan.position.x, p.z - people.nathan.position.z) < 2.2 && Math.abs(p.y - people.nathan.position.y) < 1.2) {
+    if (people.nathan && objective !== "nathan" && greets.nathan.t > 4.6 && Math.hypot(p.x - people.nathan.position.x, p.z - people.nathan.position.z) < 2.2 && canHear("nathan")) {
       say(nathanLine(), 0.4);
     }
-    if (objective === "nathan" && people.nathan && Math.hypot(p.x - people.nathan.position.x, p.z - people.nathan.position.z) < 2.4 && Math.abs(p.y - people.nathan.position.y) < 1.2 && !wall) {
+    if (objective === "nathan" && people.nathan && Math.hypot(p.x - people.nathan.position.x, p.z - people.nathan.position.z) < 2.4 && inNathansRoom() && !wall) {
       if (greets.nathan.t < 0 || greets.nathan.t > 2.5) say(`PRESS ${KA()} TO ASK NATHAN`, 0.4);
       if (input.aHit && hasClip("l1_end")) {
         wall = true;
@@ -2000,7 +2023,7 @@ var l1_house_default = { async start(ctx0) {
   }
   return { scene: scene2, camera: camera2, testWin() {
     if (!ready3) got = GOAL;
-  }, dbg: { blocked, groundAt, solids, small, getBlockers, walkables, cans, GOAL, get noise() {
+  }, dbg: { canHear, sees, inNathansRoom, greets, blocked, groundAt, solids, small, getBlockers, walkables, cans, GOAL, get noise() {
     return noise2;
   }, set noise(v) {
     noise2 = v;
