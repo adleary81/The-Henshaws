@@ -948,7 +948,22 @@ function playOne(src, opts) {
     wrap.append(v, turn, tap, skip);
     if (canFs && !(document.fullscreenElement || document.webkitFullscreenElement)) wrap.append(fsb);
     document.body.appendChild(wrap);
-    let done = false;
+    let done = false, outroOn = false;
+    const outro = () => {
+      if (done || outroOn) return;
+      outroOn = true;
+      if (opts.film) {
+        end("ended");
+        return;
+      }
+      v.pause();
+      setTimeout(() => {
+        if (done) return;
+        v.style.transition = "opacity 1s";
+        v.style.opacity = "0";
+        setTimeout(() => end("ended"), 1e3);
+      }, 2e3);
+    };
     const end = (how) => {
       if (done) return;
       done = true;
@@ -987,7 +1002,7 @@ function playOne(src, opts) {
         v.src = list.shift();
         v.play().catch(() => {
         });
-      } else end("ended");
+      } else outro();
     };
     v.onerror = () => end("error");
     const tapPlay = () => {
@@ -1038,11 +1053,11 @@ function playOne(src, opts) {
         clearInterval(watch2);
         return;
       }
-      if (document.hidden) return;
+      if (document.hidden || outroOn) return;
       if (v.paused && !v.ended && v.currentTime > 0 && !opts.film && tap.style.display !== "block") v.play().catch(() => {
       });
       if (v.duration && v.currentTime >= v.duration - 0.25 && !list.length) {
-        end("ended");
+        outro();
         return;
       }
       if (tap.style.display === "block") return;
