@@ -5297,6 +5297,7 @@ var CSS2 = `#tick64{position:fixed;inset:0;z-index:60;display:flex;flex-directio
 #tick64 li.done{color:#e8f6ff;border-color:#5ef0ff88;box-shadow:0 0 10px #00d0ff33}
 #tick64 li.next{color:#ffe14a;border-color:#ffe14a;box-shadow:0 0 14px #ffd23f66;animation:tk-pulse 1s ease-in-out infinite}
 #tick64 li.lock{opacity:.55}
+#tick64 li.film{font-size:clamp(12px,3.6vmin,19px)}
 #tick64 .box{flex:none;width:1.4em;height:1.4em;border:2px solid currentColor;border-radius:6px;position:relative}
 #tick64 svg{position:absolute;left:-.25em;top:-.55em;width:2em;height:2em;overflow:visible}
 #tick64 svg path{fill:none;stroke:#39ff7a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #39ff7a) drop-shadow(0 0 10px #39ff7a);stroke-dasharray:60;stroke-dashoffset:0}
@@ -5352,7 +5353,7 @@ function tickList({ done, just = 0, locked: locked2 = () => false, extra = "", t
     el.innerHTML = `<div class="sub">CHRISTMAS EVE 2005 \xB7 THE NIGHT\u2019S LIST</div><h2>${title || (all ? "THE NIGHT IS SAVED" : just ? "LEVEL " + just + " DONE" : "TO DO")}</h2><ul>${JOBS.map((j, i) => {
       const n = i + 1, d = done[i] && n !== just;
       return `<li data-n="${n}" class="${d ? "done" : ""} ${locked2(n) && !done[i] ? "lock" : ""}"><span class="box">${d ? TICK : ""}</span><span>${j}</span>${locked2(n) && !done[i] ? '<span class="lk" style="margin-left:auto">\u{1F512}</span>' : ""}</li>`;
-    }).join("")}</ul>${extra}${endBtn ? `<button class="endb">${endBtn}</button>` : ""}<div class="tap">${pick ? "" : auto ? "TAP TO SKIP" : "TAP TO CARRY ON"}</div>`;
+    }).join("")}<li class="${all ? "done" : "lock"} film"><span class="box"></span><span>THE SHORT MOVIE</span><span style="margin-left:auto">${all ? "\u{1F513}" : "\u{1F512}"}</span></li></ul>${extra}${endBtn ? `<button class="endb">${endBtn}</button>` : ""}<div class="tap">${pick ? "" : auto ? "TAP TO SKIP" : "TAP TO CARRY ON"}</div>`;
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add("on"));
     let ready3 = false;
@@ -5395,7 +5396,10 @@ function tickList({ done, just = 0, locked: locked2 = () => false, extra = "", t
         e.stopPropagation();
         go();
       });
-      for (const ev of ["pointerup", "touchend", "click"]) el.addEventListener(ev, () => go(), { passive: true });
+      for (const ev of ["pointerup", "touchend", "click"]) el.addEventListener(ev, (e) => {
+        if (e.target.closest && e.target.closest("a")) return;
+        go();
+      }, { passive: true });
     };
     const arm = (ms) => setTimeout(() => {
       ready3 = true;
@@ -5548,31 +5552,42 @@ function showHub(page = "main") {
   }
   const L = $("levels");
   L.innerHTML = "";
-  cineReady.then(() => {
+  if (FINAL) {
+    const ob = document.getElementById("watchBtn");
+    if (ob) ob.remove();
+    const all = doneArr().every(Boolean), wb = document.createElement("button");
+    wb.id = "watchBtn";
+    wb.className = "m64 alt" + (all ? " open" : " locked");
+    const label = () => all ? "\u25B6\uFE0E WATCH THE SHORT MOVIE" : "\u{1F512} THE SHORT MOVIE<small>COMPLETE THE GAME TO UNLOCK IT</small>";
+    wb.innerHTML = label();
+    let tmo = 0;
+    wb.onclick = () => {
+      if (all) {
+        if (FILM_LINK) openFilm();
+        return;
+      }
+      wb.classList.add("nudge");
+      clearTimeout(tmo);
+      tmo = setTimeout(() => wb.classList.remove("nudge"), 600);
+    };
+    $("watchSlot").appendChild(wb);
+  } else cineReady.then(() => {
     {
       const ob = document.getElementById("watchBtn");
-      if (ob && !FINAL) return;
-      if (ob) ob.remove();
+      if (ob) return;
     }
     const f = filmFile(), list = filmList();
     if (!f && !list.length) return;
     const wb = document.createElement("button");
     wb.id = "watchBtn";
     wb.className = "m64 alt";
-    if (FINAL && !doneArr().every(Boolean)) return;
-    if (FINAL) {
-      const all = doneArr().every(Boolean);
-      wb.innerHTML = all ? FILM_LINK ? "WATCH THE MOVIE" : 'WATCH THE MOVIE<small style="display:block;font-size:.62em;line-height:1.1;margin-bottom:6px;color:#ff7ad0;letter-spacing:.16em">\u2013 COMING SOON</small>' : "\u{1F512} THE FILM";
-      wb.onclick = all ? FILM_LINK ? openFilm : () => tickList({ done: doneArr(), locked, title: "THE FILM", extra: filmHtml() }) : () => tickList({ done: doneArr(), locked, title: "LOCKED", extra: '<div class="code">Finish all four levels to unlock the film.</div>' });
-    } else {
-      wb.textContent = "WATCH THE FILM";
-      wb.onclick = async () => {
-        $("hub").classList.remove("show");
-        if (f) await playFilm(f);
-        else await playClips(list);
-        showHub();
-      };
-    }
+    wb.textContent = "WATCH THE FILM";
+    wb.onclick = async () => {
+      $("hub").classList.remove("show");
+      if (f) await playFilm(f);
+      else await playClips(list);
+      showHub();
+    };
     $("watchSlot").appendChild(wb);
   });
   const nextUp = (LEVELS.find((l) => !locked(l.n) && !save["done" + l.n]) || {}).n;
@@ -5586,6 +5601,15 @@ function showHub(page = "main") {
     if (l.n === nextUp) b.classList.add("next");
     b.onclick = () => {
       if (!locked(l.n)) startLevel(l.n);
+    };
+    L.appendChild(b);
+  }
+  if (FINAL) {
+    const all = doneArr().every(Boolean), b = document.createElement("button");
+    b.className = "lv film" + (all ? "" : " locked");
+    b.innerHTML = `<span class="n">THE REWARD \xB7 ONE CAN SHORT</span><span class="t">THE SHORT MOVIE</span><span class="d">${all ? "You saved Christmas Eve. Watch the whole story on YouTube, and cast it to the TV." : "LOCKED. COMPLETE THE GAME TO UNLOCK THE SHORT MOVIE."}</span><span class="pad">${all ? "\u25B6\uFE0E" : "\u{1F512}"}</span>`;
+    b.onclick = () => {
+      if (all && FILM_LINK) openFilm();
     };
     L.appendChild(b);
   }

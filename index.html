@@ -198,6 +198,17 @@ body[data-controls=joy] #hint,body[data-controls=swipe] #hint{bottom:calc(206px 
 #hub .lv.next{border-color:#ffd23f!important;box-shadow:0 0 16px #ffd23faa!important}
 #hub .lv.next .n::after{content:' \00B7  START HERE';color:#ffe14a}
 @media (max-height:500px){#hub[data-page=main] .logo64{margin-bottom:12px}#diffMain{margin-bottom:8px}#diffMain .dl{margin-bottom:4px}#diffMain .dp{min-height:30px;padding:5px 2px}#hubMain #startMain.m64{padding:8px}}
+/* (user, 25 Dec 20:58) the short movie under START GAME: greyed out + padlock until the game is complete */
+#hubMain #watchSlot #watchBtn.m64{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;font:clamp(12px,3.4vw,15px) 'Russo One',sans-serif;letter-spacing:.12em;padding:9px 8px;border-radius:10px;color:#ffe0f2;background:#0b0616c8;border:1.5px solid #ff3fa4;box-shadow:0 0 10px #ff3fa455;text-shadow:0 0 6px #ff3fa4}
+#hubMain #watchSlot #watchBtn.m64::before{content:none}
+#hubMain #watchSlot #watchBtn.locked{color:#b9b4c4;background:#08080ec0;border-color:#8a86964d;box-shadow:none;text-shadow:0 1px 3px #000}
+#hubMain #watchSlot #watchBtn small{display:block;margin-top:3px;font-size:.72em;letter-spacing:.1em;color:#d6d1df}
+#hubMain #watchSlot #watchBtn.nudge{animation:wbNudge .5s}
+@keyframes wbNudge{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+#hub .lv.film.locked{opacity:.6}
+#hub .lv.film:not(.locked){border-color:#ff3fa4!important;box-shadow:0 0 14px #ff3fa488!important}
+#hub .lv.film .d,#hub .lv.film .t{padding-right:56px}
+@media (max-height:400px){#hub[data-page=main] .hubIn{padding-top:8px;padding-bottom:6px}#hub[data-page=main] .logo64{margin-bottom:6px}.logo64 .s{margin-bottom:4px}.logo64 .t2{font-size:30px}.logo64 .t3{margin-top:4px}#diffMain{margin-bottom:6px}#hubMain #startMain.m64{padding:6px}#watchSlot{margin-top:7px}#hubMain #watchSlot #watchBtn.m64{padding:5px 8px}}
 </style>
 <script>/* (user, 25 Dec 17:15) iPhone visitors: tip to add the game to the home screen, where it runs full screen */
 (function(){var ios=/iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
@@ -249,7 +260,7 @@ addEventListener('webglcontextlost',function(){box('The phone ran out of graphic
 
 <script>self.HENSHAWS_GLB=true</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.159.0/examples/jsm/"}}</script>
-<script type="module" src="game.js?v=1798225788"></script>
+<script type="module" src="game.js?v=1798228951"></script>
 <script>
 // falling snow over the title (only while the title is showing)
 (function(){ const cv = document.querySelector('#hub .snow'), hub = document.getElementById('hub'); if (!cv) return; const cx = cv.getContext('2d'); let fl = [];
