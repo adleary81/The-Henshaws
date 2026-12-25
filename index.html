@@ -179,13 +179,25 @@ body[data-controls=joy] #hint,body[data-controls=swipe] #hint{bottom:calc(206px 
  .logo64 .s{white-space:nowrap;font-size:clamp(10px,3.2vw,14px);letter-spacing:.16em}
  #testWin{top:calc(54px + env(safe-area-inset-top))!important;left:auto!important;right:10px;transform:none!important}
 }
-#diffMain{align-self:stretch;display:flex;flex-direction:column;align-items:center;margin:4px 0 10px}
-#diffMain .dl{font:clamp(11px,1.9vh,13px) 'Russo One',sans-serif;letter-spacing:.24em;color:#ffe0f2;text-shadow:0 0 6px #ff3fa4;margin-bottom:8px}
-#diffMain .dr{display:flex;gap:8px;justify-content:center;width:min(92vw,420px)}
-@media (orientation:landscape){#diffMain{align-self:flex-start;align-items:center}#diffMain .dr{width:min(60vw,400px)}}
-#diffMain .dp{flex:1 1 0;min-width:0;font:clamp(13px,3.8vw,17px) 'Russo One',sans-serif;letter-spacing:.06em;padding:10px 4px;border-radius:10px;cursor:pointer;color:#cfe8f6;background:#050b18c8;border:2px solid #5ef0ff44;text-shadow:0 2px 4px #000}
-#diffMain .dp.sel{color:#ffe14a;background:#050b18ee;border-color:#5ef0ff;box-shadow:0 0 14px #00d0ffaa;text-shadow:0 0 6px #ffe14a88}
-@media (max-height:500px){#diffMain{margin:0 0 4px}#diffMain .dp{padding:6px 4px}#diffMain .dl{margin-bottom:4px}}
+/* (user, 25 Dec 19:30) tidy title page: one column as wide as the neon title, everything lined up on its left edge:
+   SELECT DIFFICULTY, a small EASY / MEDIUM / HARD row, then one START GAME button. Levels are on the next page. */
+#hub[data-page=main] .hubIn{width:fit-content;max-width:100%;margin:0 auto;align-items:stretch}
+#hub[data-page=main] .logo64{margin-bottom:3vh}
+#hubMain{align-items:stretch!important}
+#selBtn,#playBtn{display:none!important}
+#diffMain{display:flex;flex-direction:column;align-items:stretch;margin:0 0 14px}
+#diffMain .dl{font:clamp(10px,1.7vh,12px) 'Russo One',sans-serif;letter-spacing:.24em;color:#ffe0f2;text-shadow:0 0 6px #ff3fa4;margin-bottom:7px}
+#diffMain .dr{display:flex;gap:8px}
+#diffMain .dp{flex:1 1 0;min-width:0;min-height:36px;font:clamp(11px,3.1vw,14px) 'Russo One',sans-serif;letter-spacing:.08em;padding:7px 2px;border-radius:8px;cursor:pointer;color:#a9bccb;background:#050b18c0;border:1.5px solid #5ef0ff40;text-shadow:0 2px 4px #000;white-space:nowrap}
+#diffMain .dp.sel{color:#ffe14a;background:#050b18ee;border-color:#5ef0ff;box-shadow:0 0 12px #00d0ffaa;text-shadow:0 0 6px #ffe14a88}
+#hubMain #startMain.m64{all:unset;box-sizing:border-box;display:block;text-align:center;cursor:pointer;font:clamp(15px,4.4vw,19px) 'Russo One',sans-serif;letter-spacing:.14em;padding:12px 8px;border-radius:10px;color:#2a1700;background:linear-gradient(180deg,#fff3a8,#ffd23f 55%,#e0a412);border:2px solid #fff3c0;box-shadow:0 0 16px #ffd23f88,0 4px 0 #000}
+#hubMain #startMain.m64::before{content:none}
+#hubMain #startMain.m64:active{transform:translateY(2px)}
+#watchSlot{margin-top:12px}
+#hubMain #watchSlot .m64{padding-left:0;text-align:center}
+#hub .lv.next{border-color:#ffd23f!important;box-shadow:0 0 16px #ffd23faa!important}
+#hub .lv.next .n::after{content:' \00B7  START HERE';color:#ffe14a}
+@media (max-height:500px){#hub[data-page=main] .logo64{margin-bottom:12px}#diffMain{margin-bottom:8px}#diffMain .dl{margin-bottom:4px}#diffMain .dp{min-height:30px;padding:5px 2px}#hubMain #startMain.m64{padding:8px}}
 </style>
 <script>/* (user, 25 Dec 17:15) iPhone visitors: tip to add the game to the home screen, where it runs full screen */
 (function(){var ios=/iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
@@ -237,7 +249,7 @@ addEventListener('webglcontextlost',function(){box('The phone ran out of graphic
 
 <script>self.HENSHAWS_GLB=true</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.159.0/examples/jsm/"}}</script>
-<script type="module" src="game.js?v=1798222554"></script>
+<script type="module" src="game.js?v=1798223531"></script>
 <script>
 // falling snow over the title (only while the title is showing)
 (function(){ const cv = document.querySelector('#hub .snow'), hub = document.getElementById('hub'); if (!cv) return; const cx = cv.getContext('2d'); let fl = [];

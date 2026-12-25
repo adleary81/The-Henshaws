@@ -1459,7 +1459,7 @@ var l1_house_default = { async start(ctx0) {
     lie.add(g);
     g.rotation.set(-Math.PI / 2, Math.PI, 0);
     g.position.y = 0.2;
-    lie.position.set(-3.35, 3.42, -3);
+    lie.position.set(-3.35, 3.42, -2.78);
     lie.rotation.y = -Math.PI / 2;
     scene2.add(lie);
     people.gareth = lie;
@@ -5519,7 +5519,7 @@ function showHub(page = "main") {
       go.textContent = "START GAME";
       box2.after(go);
     }
-    go.onclick = () => startLevel(FINAL ? doneArr().indexOf(false) + 1 || 1 : 1);
+    go.onclick = () => hubPage("levels");
     $("selBtn").classList.remove("sel");
   }
   const L = $("levels");
@@ -5551,6 +5551,7 @@ function showHub(page = "main") {
     }
     $("watchSlot").appendChild(wb);
   });
+  const nextUp = (LEVELS.find((l) => !locked(l.n) && !save["done" + l.n]) || {}).n;
   for (const l of LEVELS) {
     const b = document.createElement("button");
     b.className = "lv";
@@ -5558,6 +5559,7 @@ function showHub(page = "main") {
     if (lk) b.classList.add("locked");
     if (dn) b.classList.add("ticked");
     b.innerHTML = `<span class="n">LEVEL ${l.n} \xB7 ${["COLLECT 13 CANS", "GET GOTH CLOTHES", "FIND THE MIDNIGHT MASS", "PLUG IN THE TREE"][l.n - 1]}</span><span class="t">${l.title}</span><span class="d">${lk ? "LOCKED. FINISH LEVEL " + (l.n - 1) + " TO UNLOCK IT." : l.desc}</span>${dn ? '<span class="tk">\u2713</span>' : lk ? '<span class="pad">\u{1F512}</span>' : ""}`;
+    if (l.n === nextUp) b.classList.add("next");
     b.onclick = () => {
       if (!locked(l.n)) startLevel(l.n);
     };
