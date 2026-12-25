@@ -102,7 +102,17 @@ body.answering #pad,body.answering #use,body.answering #joy,body.answering #jbtn
     <div class="r"><button class="b" id="mapB" data-k="m" aria-label="Map">MAP</button><button class="b tb" id="btnB" data-k="t" aria-label="Turn round">B</button><button class="b tb" id="use" data-k="u" aria-label="Talk">J</button></div>
   </div>
 </div>
+<script>/* (25 Dec) never a silent black screen: show any error or a lost 3D display, with a reload button */
+(function(){var shown=0;function box(msg){if(shown++>0)return;var go=function(){var d=document.createElement('div');d.id='errbox';
+d.innerHTML='<div style="font:700 15px system-ui,-apple-system,sans-serif;margin-bottom:8px;color:#ffd23f">SOMETHING WENT WRONG</div><div style="font:13px/1.4 system-ui,-apple-system,sans-serif;opacity:.9;overflow-wrap:anywhere"></div><button style="margin-top:12px;font:700 15px system-ui,sans-serif;padding:12px 22px;border-radius:12px;border:2px solid #4fd8ff;background:#0b1a3a;color:#fff">RELOAD</button>';
+d.children[1].textContent=String(msg).slice(0,300);d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;width:min(86vw,420px);padding:18px;border-radius:16px;background:#06122af2;border:1px solid #4fd8ff;color:#e8fbff;text-align:center;box-shadow:0 0 24px #00c8ff66';
+d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)};document.body?go():addEventListener('DOMContentLoaded',go)}
+addEventListener('error',function(e){if(e.target&&e.target!==window&&!e.message)return;if(/ResizeObserver|Script error/.test(e.message))return;box((e.message||'Error')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''))});
+addEventListener('unhandledrejection',function(e){var r=e.reason;if(r&&/play\(\)|NotAllowed|AbortError|fullscreen/i.test(String(r&&(r.name+r.message))))return;box('Error: '+(r&&r.message||r))});
+addEventListener('webglcontextlost',function(){box('The phone ran out of graphics memory. Close other apps and tabs, then reload.')},true);})();</script>
+
+<script>self.HENSHAWS_GLB=true</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.159.0/examples/jsm/"}}</script>
-<script type="module" src="egg.js"></script>
+<script type="module" src="egg.js?v=1798217722"></script>
 </body>
 </html>

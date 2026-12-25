@@ -3,6 +3,10 @@ function patchLoader(loader3) {
   const orig = loader3.load.bind(loader3);
   loader3.load = (url, onLoad, onProgress, onError) => {
     if (!/\.glb$/.test(url)) return orig(url, onLoad, onProgress, onError);
+    if (self.HENSHAWS_GLB) {
+      meshopt(loader3).then(() => orig(url, onLoad, onProgress, onError), (e) => onError && onError(e));
+      return;
+    }
     const base = url.slice(0, url.lastIndexOf("/") + 1);
     fetch(url.replace(/\.glb$/, ".json")).then((r) => {
       if (!r.ok) throw new Error(url + " " + r.status);
@@ -37,6 +41,10 @@ function patchLoader(loader3) {
     });
   };
   return loader3;
+}
+var mo = /* @__PURE__ */ new WeakMap();
+function meshopt(loader3) {
+  return mo.get(loader3) || (mo.set(loader3, import("three/examples/jsm/libs/meshopt_decoder.module.js").then((m) => m.MeshoptDecoder.ready.then(() => loader3.setMeshoptDecoder(m.MeshoptDecoder)))), mo.get(loader3));
 }
 
 // src/engine.js
@@ -881,6 +889,10 @@ function playOne(src, opts) {
     v.muted = false;
     v.controls = false;
     v.src = list.shift();
+    v.playsInline = true;
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+    v.preload = "auto";
     v.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000";
     const skip = document.createElement("button");
     skip.textContent = opts.film ? "CLOSE \u2715" : "SKIP \u25B6\u25B6";
@@ -935,6 +947,7 @@ function playOne(src, opts) {
     addEventListener("resize", upright);
     wrap.append(v, turn, tap, skip);
     if (canFs && !(document.fullscreenElement || document.webkitFullscreenElement)) wrap.append(fsb);
+    document.body.appendChild(wrap);
     let done = false;
     const end = (how) => {
       if (done) return;
@@ -953,7 +966,9 @@ function playOne(src, opts) {
       }
       v.pause();
       v.onended = v.onerror = null;
+      v.onwebkitendfullscreen = null;
       wrap.remove();
+      for (const t of [0, 250, 800, 1600]) setTimeout(() => dispatchEvent(new Event("resize")), t);
       res(how);
     };
     const key = (e) => {
@@ -1004,6 +1019,30 @@ function playOne(src, opts) {
       }).catch(tapPlay);
     });
     if (opts.film) v.controls = true;
+    v.onwebkitendfullscreen = () => {
+      if (!done && !opts.film) end("skip");
+    };
+    v.addEventListener("webkitendfullscreen", () => {
+      if (!done && !opts.film) end("skip");
+    });
+    let lastT = -1, still = 0;
+    const watch2 = setInterval(() => {
+      if (done) {
+        clearInterval(watch2);
+        return;
+      }
+      if (document.hidden) return;
+      if (v.paused && !v.ended && v.currentTime > 0 && !opts.film && tap.style.display !== "block") v.play().catch(() => {
+      });
+      if (v.duration && v.currentTime >= v.duration - 0.25 && !list.length) {
+        end("ended");
+        return;
+      }
+      if (tap.style.display === "block") return;
+      still = Math.abs(v.currentTime - lastT) < 0.01 ? still + 1 : 0;
+      lastT = v.currentTime;
+      if (still >= 30) end("error");
+    }, 500);
   });
 }
 
@@ -5703,6 +5742,21 @@ $("back").onclick = () => {
   showHub();
 };
 addEventListener("resize", () => resize(camera));
+for (const ev of ["orientationchange", "pageshow", "fullscreenchange", "webkitfullscreenchange"]) addEventListener(ev, () => setTimeout(() => resize(camera), 120));
+if (window.visualViewport) visualViewport.addEventListener("resize", () => resize(camera));
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) setTimeout(() => resize(camera), 120);
+});
+{
+  let lw = 0, lh = 0;
+  setInterval(() => {
+    if (innerWidth !== lw || innerHeight !== lh) {
+      lw = innerWidth;
+      lh = innerHeight;
+      resize(camera);
+    }
+  }, 500);
+}
 var last = performance.now();
 function loop(t) {
   const dt = Math.min(0.05, (t - last) / 1e3);

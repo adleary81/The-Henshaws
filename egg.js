@@ -3,6 +3,10 @@ function patchLoader(loader) {
   const orig = loader.load.bind(loader);
   loader.load = (url, onLoad, onProgress, onError) => {
     if (!/\.glb$/.test(url)) return orig(url, onLoad, onProgress, onError);
+    if (self.HENSHAWS_GLB) {
+      meshopt(loader).then(() => orig(url, onLoad, onProgress, onError), (e) => onError && onError(e));
+      return;
+    }
     const base = url.slice(0, url.lastIndexOf("/") + 1);
     fetch(url.replace(/\.glb$/, ".json")).then((r) => {
       if (!r.ok) throw new Error(url + " " + r.status);
@@ -37,6 +41,10 @@ function patchLoader(loader) {
     });
   };
   return loader;
+}
+var mo = /* @__PURE__ */ new WeakMap();
+function meshopt(loader) {
+  return mo.get(loader) || (mo.set(loader, import("three/examples/jsm/libs/meshopt_decoder.module.js").then((m) => m.MeshoptDecoder.ready.then(() => loader.setMeshoptDecoder(m.MeshoptDecoder)))), mo.get(loader));
 }
 
 // n64.js
@@ -1553,6 +1561,20 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
   addEventListener("orientationchange", () => setTimeout(fit, 200));
   if (window.visualViewport) visualViewport.addEventListener("resize", fit);
   fit();
+  addEventListener("pageshow", () => setTimeout(fit, 120));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) setTimeout(fit, 120);
+  });
+  {
+    let lw = innerWidth, lh = innerHeight;
+    setInterval(() => {
+      if (innerWidth !== lw || innerHeight !== lh) {
+        lw = innerWidth;
+        lh = innerHeight;
+        fit();
+      }
+    }, 500);
+  }
   const T = 32;
   seed = 11;
   const TEX = {
