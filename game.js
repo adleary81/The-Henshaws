@@ -5493,23 +5493,33 @@ function showHub(page = "main") {
   {
     const pb = $("playBtn");
     pb.style.display = "none";
-    let row = $("diffMain");
-    if (!row) {
-      row = document.createElement("div");
-      row.id = "diffMain";
-      pb.after(row);
+    let box2 = $("diffMain");
+    if (!box2) {
+      box2 = document.createElement("div");
+      box2.id = "diffMain";
+      pb.after(box2);
     }
-    row.innerHTML = "";
+    box2.innerHTML = '<div class="dl">SELECT DIFFICULTY</div><div class="dr"></div>';
+    const row = box2.querySelector(".dr");
     for (const d of Object.keys(DIFFS)) {
       const b = document.createElement("button");
-      b.className = "m64" + (d === diffName() ? " sel" : "");
+      b.className = "dp" + (d === diffName() ? " sel" : "");
       b.textContent = DIFFS[d].label;
       b.onclick = () => {
         setDiff(d);
-        startLevel(FINAL ? doneArr().indexOf(false) + 1 || 1 : 1);
+        row.querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b));
       };
       row.appendChild(b);
     }
+    let go = $("startMain");
+    if (!go) {
+      go = document.createElement("button");
+      go.id = "startMain";
+      go.className = "m64 sel";
+      go.textContent = "START GAME";
+      box2.after(go);
+    }
+    go.onclick = () => startLevel(FINAL ? doneArr().indexOf(false) + 1 || 1 : 1);
     $("selBtn").classList.remove("sel");
   }
   const L = $("levels");
