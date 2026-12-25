@@ -142,7 +142,7 @@ body[data-controls=joy] #hint,body[data-controls=swipe] #hint{bottom:calc(206px 
 #hubMain{gap:0;align-items:flex-start}
 #hubMain .m64,#watchSlot .m64{all:unset;cursor:pointer;display:block;font:clamp(15px,4.2vh,19px)/2 'Russo One',sans-serif;letter-spacing:.1em;color:#cfd8e6;text-shadow:0 2px 6px #000;min-width:0;padding:0 0 0 22px;position:relative}
 #hubMain .m64:hover,#hubMain .m64:focus-visible,#hubMain .m64.sel{color:#ffe14a;outline:none;transform:none;filter:none}
-#hubMain .m64:hover::before,#hubMain .m64:focus-visible::before,#hubMain .m64.sel::before{content:'\25B6';position:absolute;left:0;font-size:.7em}
+#hubMain .m64:hover::before,#hubMain .m64:focus-visible::before,#hubMain .m64.sel::before{content:'\25B6\FE0E';position:absolute;left:0;font-size:.7em}
 .m64{font-family:'Russo One',sans-serif;color:#e6fbff;background:#050b18d0;border:2px solid #5ef0ff;border-radius:10px;box-shadow:0 0 12px #00d0ff88,inset 0 0 12px #00d0ff33;text-shadow:0 0 6px #00d0ff}
 .m64.alt{color:#ffe0f2;background:#0b0616d0;border-color:#ff3fa4;box-shadow:0 0 12px #ff3fa488,inset 0 0 12px #ff3fa433;text-shadow:0 0 6px #ff3fa4}
 #hub h3{color:#e6fbff;text-shadow:0 0 6px #00d0ff,0 0 16px #0090ff}
@@ -179,11 +179,12 @@ body[data-controls=joy] #hint,body[data-controls=swipe] #hint{bottom:calc(206px 
  .logo64 .s{white-space:nowrap;font-size:clamp(10px,3.2vw,14px);letter-spacing:.16em}
  #testWin{top:calc(54px + env(safe-area-inset-top))!important;left:auto!important;right:10px;transform:none!important}
 }
+#diffMain{display:flex;flex-direction:column;align-items:inherit;gap:inherit}
 </style>
 <script>/* (user, 25 Dec 17:15) iPhone visitors: tip to add the game to the home screen, where it runs full screen */
 (function(){var ios=/iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
 if(!ios||app)return;addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='a2hs';
-d.innerHTML='FOR FULL SCREEN: tap <b>Share</b> <span style="font-size:1.2em">&#x2B06;&#xFE0E;</span> then <b>Add to Home Screen</b>, and play from the new icon.<button aria-label="Close" style="margin-left:10px;background:none;border:0;color:#bff8ff;font-size:18px">&times;</button>';
+d.innerHTML='<span>For full screen: tap <b>Share</b> (the square with the arrow), then <b>Add to Home Screen</b>, and play from the new icon.</span><button aria-label="Close" style="margin-left:10px;background:none;border:0;color:#bff8ff;font-size:18px">&times;</button>';
 d.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;width:max-content;max-width:92vw;padding:10px 14px;border-radius:12px;background:#06122aee;border:1px solid #4fd8ff;color:#e8fbff;font:600 13px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 0 14px #00c8ff66;display:flex;align-items:center';
 d.querySelector('button').onclick=function(e){e.stopPropagation();d.remove()};document.body.appendChild(d);
 setTimeout(function(){d.remove()},20000)})})();</script>
@@ -210,12 +211,12 @@ setTimeout(function(){d.remove()},20000)})})();</script>
     <h3>HOW HARD?</h3>
     <div class="who diff" id="diff"></div>
     <div id="diffBlurb"></div>
-    <div class="row64"><button class="m64 alt" data-back="main">◀ BACK</button><button class="m64" id="goBtn">START ▶</button></div>
+    <div class="row64"><button class="m64 alt" data-back="main">◀︎ BACK</button><button class="m64" id="goBtn">START ▶︎</button></div>
   </div>
   <div id="hubLevels" class="hubPage">
     <h3>LEVEL SELECT</h3>
     <div class="levels" id="levels"></div>
-    <div class="row64"><button class="m64 alt" data-back="main">◀ BACK</button></div>
+    <div class="row64"><button class="m64 alt" data-back="main">◀︎ BACK</button></div>
   </div>
   </div>
 </div>
@@ -230,7 +231,7 @@ addEventListener('webglcontextlost',function(){box('The phone ran out of graphic
 
 <script>self.HENSHAWS_GLB=true</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.159.0/examples/jsm/"}}</script>
-<script type="module" src="game.js?v=1798220548"></script>
+<script type="module" src="game.js?v=1798221192"></script>
 <script>
 // falling snow over the title (only while the title is showing)
 (function(){ const cv = document.querySelector('#hub .snow'), hub = document.getElementById('hub'); if (!cv) return; const cx = cv.getContext('2d'); let fl = [];

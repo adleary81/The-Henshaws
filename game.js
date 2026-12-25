@@ -504,7 +504,7 @@ function showHold() {
   m.appendChild(t);
   const ok = document.createElement("button");
   ok.className = "okBtn";
-  ok.textContent = "OK \u25B6";
+  ok.textContent = "OK \u25B6\uFE0E";
   ok.title = k;
   ok.addEventListener("pointerdown", (e) => {
     e.preventDefault();
@@ -895,7 +895,7 @@ function playOne(src, opts) {
     v.preload = "auto";
     v.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000";
     const skip = document.createElement("button");
-    skip.textContent = opts.film ? "CLOSE \u2715" : "SKIP \u25B6\u25B6";
+    skip.textContent = opts.film ? "CLOSE \u2715" : "SKIP \u25B6\uFE0E\u25B6\uFE0E";
     skip.style.cssText = 'position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));font:11px "Press Start 2P",monospace;color:#f3e9ff;background:#07060ccc;border:2px solid #ffffff60;border-radius:12px;padding:12px 14px;z-index:2;opacity:.85';
     skip.style.bottom = "auto";
     skip.style.top = "calc(10px + env(safe-area-inset-top))";
@@ -2323,7 +2323,7 @@ body.n64.watchable #watchBtn64{display:block}
 #watch64 .menu{display:flex;flex-direction:column;gap:1px}
 #watch64 .menu button{all:unset;cursor:pointer;font:700 clamp(11px,2.9vh,17px) 'Share Tech Mono',monospace;color:#1a2111;padding:1px 4px;border-radius:3px}
 #watch64 .menu button.sel{background:#1a2111;color:#b9c7a0}
-#watch64 .menu button.sel::before{content:'\\25b6 '}
+#watch64 .menu button.sel::before{content:'\\25b6\\fe0e '}
 #watch64 .menu button:not(.sel)::before{content:'\\00a0\\00a0'}
 #watch64 .pb{position:absolute;width:9px;height:26px;background:linear-gradient(90deg,#8a8d96,#3a3d44);border:2px solid #000;border-radius:3px}
 #watch64{gap:min(3vw,28px)}
@@ -5046,7 +5046,7 @@ var l5_roof_default = { async start(ctx) {
   }, win: () => win() }, update(dt) {
     t += dt;
     if (state !== "win") clockS += dt;
-    if (D().hints) hint(state === "run" ? Math.abs(me.position.x - catX) < 3 && me.position.x < catX ? "CAT AHEAD! JUMP OVER IT (" + plugKey() + ")." : `RUN RIGHT \u25B6 ALONG THE ROOFS TO THE SNAGGED CABLE (${Math.max(0, Math.ceil(34.8 - me.position.x))} M TO GO). JUMP THE GAPS: ${plugKey()}. BULBS ARE A BONUS.` : state === "plug" ? "WATCH THE COUNTDOWN. " + plugKey() + " WHEN IT SAYS NOW, NOT BEFORE." : "");
+    if (D().hints) hint(state === "run" ? Math.abs(me.position.x - catX) < 3 && me.position.x < catX ? "CAT AHEAD! JUMP OVER IT (" + plugKey() + ")." : `RUN RIGHT \u25B6\uFE0E ALONG THE ROOFS TO THE SNAGGED CABLE (${Math.max(0, Math.ceil(34.8 - me.position.x))} M TO GO). JUMP THE GAPS: ${plugKey()}. BULBS ARE A BONUS.` : state === "plug" ? "WATCH THE COUNTDOWN. " + plugKey() + " WHEN IT SAYS NOW, NOT BEFORE." : "");
     if (state === "run") {
       const ox = CR.x;
       CR.x = 19 + Math.sin(t * 0.9) * 1.25;
@@ -5361,7 +5361,7 @@ function tickList({ done, just = 0, locked: locked2 = () => false, extra = "", t
         b.classList.add("next", "go");
         const lk = b.querySelector(".lk");
         if (lk) lk.textContent = "\u{1F513}";
-        b.insertAdjacentHTML("beforeend", '<span class="play">PLAY \u25B6</span>');
+        b.insertAdjacentHTML("beforeend", '<span class="play">PLAY \u25B6\uFE0E</span>');
         setTimeout(() => {
           const l2 = b.querySelector(".lk");
           if (l2) l2.remove();
@@ -5433,7 +5433,7 @@ var openFilm = () => {
 };
 var filmHtml = () => {
   const st = "display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px;padding:10px 22px;border-radius:12px;text-decoration:none;font:clamp(15px,4.6vmin,21px) Russo One,sans-serif;letter-spacing:.08em;";
-  return '<div class="code">\u{1F513} THE FILM IS UNLOCKED!</div>' + (FILM_LINK ? `<a href="${FILM_LINK}" target="_blank" rel="noopener" style="${st}color:#fff;background:#c4002b;border:2px solid #ff5a76;box-shadow:0 0 14px #ff2a50aa" onpointerdown="event.stopPropagation()">\u25B6 WATCH THE MOVIE<small style="font-size:.55em;letter-spacing:.14em;opacity:.85">ON YOUTUBE \xB7 CAST IT TO YOUR TV</small></a>` : `<span aria-disabled="true" style="${st}color:#ffd7de;background:#3a0a16;border:2px solid #ff5a76;box-shadow:0 0 10px #ff2a5066;cursor:default">\u25B6 WATCH THE MOVIE<small style="font-size:.6em;letter-spacing:.18em;color:#ffe14a">COMING SOON</small></span>`);
+  return '<div class="code">\u{1F513} THE FILM IS UNLOCKED!</div>' + (FILM_LINK ? `<a href="${FILM_LINK}" target="_blank" rel="noopener" style="${st}color:#fff;background:#c4002b;border:2px solid #ff5a76;box-shadow:0 0 14px #ff2a50aa" onpointerdown="event.stopPropagation()">\u25B6\uFE0E WATCH THE MOVIE<small style="font-size:.55em;letter-spacing:.14em;opacity:.85">ON YOUTUBE \xB7 CAST IT TO YOUR TV</small></a>` : `<span aria-disabled="true" style="${st}color:#ffd7de;background:#3a0a16;border:2px solid #ff5a76;box-shadow:0 0 10px #ff2a5066;cursor:default">\u25B6\uFE0E WATCH THE MOVIE<small style="font-size:.6em;letter-spacing:.18em;color:#ffe14a">COMING SOON</small></span>`);
 };
 var SAVE_KEY = FINAL ? "henshaws_final" : "henshaws";
 var save = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
@@ -5447,7 +5447,7 @@ async function ticked(n) {
   }
   const next = n < 4 ? n === 2 ? 3 : n + 1 : 0;
   const film = !next && all;
-  await tickList({ done: doneArr(), just: n, locked, extra: film ? filmHtml() : "", next, endBtn: next ? "" : "THE END \u25B6" });
+  await tickList({ done: doneArr(), just: n, locked, extra: film ? filmHtml() : "", next, endBtn: next ? "" : "THE END \u25B6\uFE0E" });
 }
 var who = "adam";
 var store = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
@@ -5490,6 +5490,28 @@ function showHub(page = "main") {
   }
   $("diffBlurb").textContent = DIFFS[diffName()].blurb;
   hint("");
+  {
+    const pb = $("playBtn");
+    pb.style.display = "none";
+    let row = $("diffMain");
+    if (!row) {
+      row = document.createElement("div");
+      row.id = "diffMain";
+      pb.after(row);
+    }
+    row.innerHTML = "";
+    for (const d of Object.keys(DIFFS)) {
+      const b = document.createElement("button");
+      b.className = "m64" + (d === diffName() ? " sel" : "");
+      b.textContent = DIFFS[d].label;
+      b.onclick = () => {
+        setDiff(d);
+        startLevel(FINAL ? doneArr().indexOf(false) + 1 || 1 : 1);
+      };
+      row.appendChild(b);
+    }
+    $("selBtn").classList.remove("sel");
+  }
   const L = $("levels");
   L.innerHTML = "";
   cineReady.then(() => {
@@ -5606,7 +5628,7 @@ async function startLevel(n, opts = {}) {
         else showHub();
         return;
       }
-      const btns = win ? n < 4 ? [["NEXT LEVEL \u25B6", () => startLevel(next)], ["PLAY AGAIN", () => startLevel(n, { clips: false }), "alt"], ["LEVELS", showHub, "alt"]] : [["PLAY AGAIN", () => startLevel(4, { clips: false })], ["LEVELS", showHub, "alt"]] : [["TRY AGAIN", () => startLevel(n, { clips: false })], ["LEVELS", showHub, "alt"]];
+      const btns = win ? n < 4 ? [["NEXT LEVEL \u25B6\uFE0E", () => startLevel(next)], ["PLAY AGAIN", () => startLevel(n, { clips: false }), "alt"], ["LEVELS", showHub, "alt"]] : [["PLAY AGAIN", () => startLevel(4, { clips: false })], ["LEVELS", showHub, "alt"]] : [["TRY AGAIN", () => startLevel(n, { clips: false })], ["LEVELS", showHub, "alt"]];
       card(win ? text.title : text.title, text.body, btns);
     }
   };
@@ -5687,7 +5709,7 @@ function heroCard(n) {
     if (n === 2) {
       const order = ["adam", "nathan", "adz"];
       let sel2 = Math.max(0, order.indexOf(save.busWho || "adam"));
-      el.innerHTML = `<div class="h64t">PICK YOUR HENSHAW</div><div class="h64sub">WHO RIDES THE NIGHT BUS?</div><div class="h64row">${order.map((w2) => `<button class="h64c" data-w="${w2}"><span class="h64face f-${w2}"></span><b>${HEROES[w2][0]}</b><i>${HEROES[w2][1]}</i></button>`).join("")}</div><div class="h64tip">${matchMedia("(pointer: coarse)").matches ? "TAP ONE" : "TAP ONE \xB7 OR \u25C0 \u25B6 AND SPACE"}</div>`;
+      el.innerHTML = `<div class="h64t">PICK YOUR HENSHAW</div><div class="h64sub">WHO RIDES THE NIGHT BUS?</div><div class="h64row">${order.map((w2) => `<button class="h64c" data-w="${w2}"><span class="h64face f-${w2}"></span><b>${HEROES[w2][0]}</b><i>${HEROES[w2][1]}</i></button>`).join("")}</div><div class="h64tip">${matchMedia("(pointer: coarse)").matches ? "TAP ONE" : "TAP ONE \xB7 OR \u25C0\uFE0E \u25B6\uFE0E AND SPACE"}</div>`;
       const btns = [...el.querySelectorAll(".h64c")];
       el.querySelectorAll(".h64face").forEach((x) => x.style.backgroundImage = `url(${PORTRAIT(x.className.match(/f-(\w+)/)[1])})`);
       const mark = () => btns.forEach((b, i) => b.classList.toggle("sel", i === sel2));

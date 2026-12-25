@@ -123,7 +123,7 @@ body.n64.watchable #watchBtn64{display:block}
 #watch64 .menu{display:flex;flex-direction:column;gap:1px}
 #watch64 .menu button{all:unset;cursor:pointer;font:700 clamp(11px,2.9vh,17px) 'Share Tech Mono',monospace;color:#1a2111;padding:1px 4px;border-radius:3px}
 #watch64 .menu button.sel{background:#1a2111;color:#b9c7a0}
-#watch64 .menu button.sel::before{content:'\\25b6 '}
+#watch64 .menu button.sel::before{content:'\\25b6\\fe0e '}
 #watch64 .menu button:not(.sel)::before{content:'\\00a0\\00a0'}
 #watch64 .pb{position:absolute;width:9px;height:26px;background:linear-gradient(90deg,#8a8d96,#3a3d44);border:2px solid #000;border-radius:3px}
 #watch64{gap:min(3vw,28px)}
@@ -1518,7 +1518,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
       cx.strokeStyle = "#6b4300";
       cx.strokeRect(bx + 2.5, by + 2.5, bw - 5, bh - 5);
       ls.forEach((l, i) => txt(l, W2 / 2, by + 18 + i * 13, "#f4f0ff", 7, "center"));
-      const ok = "OK \u25B6  (" + TALKKEY() + ")";
+      const ok = "OK \u25B6\uFE0E  (" + TALKKEY() + ")";
       const ow = ok.length * 6 + 16;
       cx.fillStyle = "#6b4300";
       cx.fillRect(W2 / 2 - ow / 2 - 1, by + bh - 23, ow + 2, 18);
@@ -3959,7 +3959,7 @@ setInterval(() => setWatchable(window.__egg.state === "play"), 300);
       document.body.appendChild(b);
       return b;
     };
-    const nx = mk("NEXT LEVEL \u25B6", "left:50%;bottom:28%;transform:translateX(-50%);font-size:13px;padding:16px 20px;border-color:#39ffb6;display:none", "index.html?who=adam&after=3#level=4");
+    const nx = mk("NEXT LEVEL \u25B6\uFE0E", "left:50%;bottom:28%;transform:translateX(-50%);font-size:13px;padding:16px 20px;border-color:#39ffb6;display:none", "index.html?who=adam&after=3#level=4");
     setInterval(() => {
       nx.style.display = window.__egg.state === "end" && window.__egg.endWhy === "star" ? "block" : "none";
       if (window.__egg.state === "end" && window.__egg.endWhy === "star") {
