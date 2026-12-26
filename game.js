@@ -5353,7 +5353,7 @@ function tickList({ done, just = 0, locked: locked2 = () => false, extra = "", t
     el.innerHTML = `<div class="sub">CHRISTMAS EVE 2005 \xB7 THE NIGHT\u2019S LIST</div><h2>${title || (all ? "THE NIGHT IS SAVED" : just ? "LEVEL " + just + " DONE" : "TO DO")}</h2><ul>${JOBS.map((j, i) => {
       const n = i + 1, d = done[i] && n !== just;
       return `<li data-n="${n}" class="${d ? "done" : ""} ${locked2(n) && !done[i] ? "lock" : ""}"><span class="box">${d ? TICK : ""}</span><span>${j}</span>${locked2(n) && !done[i] ? '<span class="lk" style="margin-left:auto">\u{1F512}</span>' : ""}</li>`;
-    }).join("")}<li class="${all ? "done" : "lock"} film"><span class="box"></span><span>THE SHORT MOVIE</span><span style="margin-left:auto">${all ? "\u{1F513}" : "\u{1F512}"}</span></li></ul>${extra}${endBtn ? `<button class="endb">${endBtn}</button>` : ""}<div class="tap">${pick ? "" : auto ? "TAP TO SKIP" : "TAP TO CARRY ON"}</div>`;
+    }).join("")}<li class="${all ? "done" : "lock"} film"><span class="box"></span><span>${all ? "SCHEDULE A SCREENING" : "THE SHORT MOVIE"}</span><span style="margin-left:auto">${all ? "\u{1F513}" : "\u{1F512}"}</span></li></ul>${extra}${endBtn ? `<button class="endb">${endBtn}</button>` : ""}<div class="tap">${pick ? "" : auto ? "TAP TO SKIP" : "TAP TO CARRY ON"}</div>`;
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add("on"));
     let ready3 = false;
@@ -5455,14 +5455,10 @@ var LEVELS = [
 ];
 n64(true);
 var FINAL = true;
-var FILM_LINK = "https://youtu.be/rL2oPtwU-zg";
-var openFilm = () => {
-  if (FILM_LINK) window.open(FILM_LINK, "_blank", "noopener");
-};
-var filmHtml = () => {
-  const st = "display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px;padding:10px 22px;border-radius:12px;text-decoration:none;font:clamp(15px,4.6vmin,21px) Russo One,sans-serif;letter-spacing:.08em;";
-  return '<div class="code">\u{1F513} THE FILM IS UNLOCKED!</div>' + (FILM_LINK ? `<a href="${FILM_LINK}" target="_blank" rel="noopener" style="${st}color:#fff;background:#c4002b;border:2px solid #ff5a76;box-shadow:0 0 14px #ff2a50aa" onpointerdown="event.stopPropagation()">\u25B6\uFE0E WATCH THE MOVIE<small style="font-size:.55em;letter-spacing:.14em;opacity:.85">ON YOUTUBE \xB7 CAST IT TO YOUR TV</small></a>` : `<span aria-disabled="true" style="${st}color:#ffd7de;background:#3a0a16;border:2px solid #ff5a76;box-shadow:0 0 10px #ff2a5066;cursor:default">\u25B6\uFE0E WATCH THE MOVIE<small style="font-size:.6em;letter-spacing:.18em;color:#ffe14a">COMING SOON</small></span>`);
-};
+var SCREEN_MSG = "MOVIE UNLOCKED! CONTACT ADAM TO SCHEDULE A SCREENING.";
+var screening = () => card("MOVIE UNLOCKED!", "Contact Adam to schedule a screening.", [["OK", () => {
+}]]);
+var filmHtml = () => '<div class="code">\u{1F513} MOVIE UNLOCKED!<br>Contact Adam to schedule a screening.</div>';
 var SAVE_KEY = FINAL ? "henshaws_final" : "henshaws";
 var save = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
 var doneArr = () => [1, 2, 3, 4].map((n) => !!save["done" + n]);
@@ -5558,12 +5554,12 @@ function showHub(page = "main") {
     const all = doneArr().every(Boolean), wb = document.createElement("button");
     wb.id = "watchBtn";
     wb.className = "m64 alt" + (all ? " open" : " locked");
-    const label = () => all ? "\u25B6\uFE0E WATCH THE SHORT MOVIE" : "\u{1F512} THE SHORT MOVIE<small>COMPLETE THE GAME TO UNLOCK IT</small>";
+    const label = () => all ? "\u{1F3AC} SCHEDULE A SCREENING<small>MOVIE UNLOCKED! CONTACT ADAM</small>" : "\u{1F512} THE SHORT MOVIE<small>COMPLETE THE GAME TO UNLOCK IT</small>";
     wb.innerHTML = label();
     let tmo = 0;
     wb.onclick = () => {
       if (all) {
-        if (FILM_LINK) openFilm();
+        screening();
         return;
       }
       wb.classList.add("nudge");
@@ -5607,9 +5603,9 @@ function showHub(page = "main") {
   if (FINAL) {
     const all = doneArr().every(Boolean), b = document.createElement("button");
     b.className = "lv film" + (all ? "" : " locked");
-    b.innerHTML = `<span class="n">THE REWARD \xB7 ONE CAN SHORT</span><span class="t">THE SHORT MOVIE</span><span class="d">${all ? "You saved Christmas Eve. Watch the whole story on YouTube, and cast it to the TV." : "LOCKED. COMPLETE THE GAME TO UNLOCK THE SHORT MOVIE."}</span><span class="pad">${all ? "\u25B6\uFE0E" : "\u{1F512}"}</span>`;
+    b.innerHTML = `<span class="n">THE REWARD \xB7 ONE CAN SHORT</span><span class="t">${all ? "SCHEDULE A SCREENING" : "THE SHORT MOVIE"}</span><span class="d">${all ? SCREEN_MSG : "LOCKED. COMPLETE THE GAME TO UNLOCK THE SHORT MOVIE."}</span><span class="pad">${all ? "\u{1F3AC}" : "\u{1F512}"}</span>`;
     b.onclick = () => {
-      if (all && FILM_LINK) openFilm();
+      if (all) screening();
     };
     L.appendChild(b);
   }
