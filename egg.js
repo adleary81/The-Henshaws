@@ -606,7 +606,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
     tLeft = T_START;
     bonusT = 0;
     floorPass = [false, false, false];
-    hadBeer = true;
+    hadBeer = false;
     bumbled = false;
     serveX = serveTo = 5.5;
     serveWait = 0;
@@ -712,7 +712,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
       camA = P.a;
       GL3D.setPlayer(who);
       state = "play";
-      banner("TALK TO THE GOTHS. FIND OUT WHERE THE MIDNIGHT MASS IS.");
+      banner("GET SERVED FIRST: WALK UP TO THE BARMAN FOR A BEER. THEN TALK TO THE GOTHS.");
       return;
     }
     if (!talk || talk.step !== 0 || !GIRLS[talk.id].opts[i]) return;
@@ -811,6 +811,10 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
     if (e) {
       if (e.who) {
         sub(NAMES[e.who], e.line);
+        return;
+      }
+      if (!hadBeer && (e.girl || e.kind.startsWith("goth"))) {
+        sub(e.girl ? GIRLS[e.girl].name : "GOTH", ["Get yourself a drink first.", "No drink? No chat. The bar\u2019s over there.", "Talk to me when you\u2019ve got a beer."][Math.floor(e.x * 3 + e.y * 5) % 3]);
         return;
       }
       if (e.kind.startsWith("goth")) {
@@ -955,6 +959,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
     if (!EGG_D.hints) return;
     if (state !== "play" || talk || hold || showMap) return setHint("");
     if (lastWrongT && frame - lastWrongT < 60 * 14) return setHint("WRONG ANSWER. ASK YOUR MATES FOR A HINT (WALK UP TO ONE), THEN TRY HER AGAIN.");
+    if (!hadBeer) return setHint("GET A BEER FIRST: THE BARMAN IS AT THE LONG BAR, " + dirWord(5.5, 7.6) + ". JUST WALK UP TO HIM.");
     if (P.f === 2) return setHint("THE MIDNIGHT MASS IS BEHIND THE LOFT BAR, " + dirWord(star.x, star.y) + ". FOLLOW THE RADAR.");
     if (!floorPass[P.f]) {
       let best = null, bd = 1e9;
@@ -973,13 +978,21 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
   }, update = function() {
     frame++;
     easyHint();
-    if (state === "play" && !outfitSaid && P.f === 0 && !talk && !subBusy) {
+    if (state === "play" && hadBeer && !outfitSaid && P.f === 0 && !talk && !subBusy) {
       const g = ENTS.find((e) => e.kind === "goth2" && e.f === 0);
       if (g && Math.hypot(P.x - g.x, P.y - g.y) < 2.2) {
         outfitSaid = true;
         g.lookT = frame + 360;
         sub("GOTH", "Whoa, cool outfit. I\u2019ve never met a goth like you before.");
       }
+    }
+    if (state === "play" && !hadBeer && P.f === 0 && !talk && !hold && Math.hypot(P.x - 5.5, P.y - 7.6) < 1.35) {
+      hadBeer = true;
+      sfx("pint");
+      autoE = null;
+      sub("BARMAN", "Pint of snakebite and black. On the house, nice outfit.");
+      sub("NATHAN", "Cheers. Right, now I can talk to these goths.");
+      banner("GOT A BEER! NOW TALK TO THE GOTHS. FIND OUT WHERE THE MIDNIGHT MASS IS.");
     }
     if (state === "play" && !talk && !hold && !subBusy && !showMap) {
       const e = facing(1.25);
@@ -1156,6 +1169,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
     } else f("#5a1a12", 9, 20, 6, 1);
   }, goalLine = function() {
     if (gotStar) return "GOT THE MIDNIGHT MASS! GET OUT";
+    if (!hadBeer) return "GET A BEER FROM THE BARMAN FIRST";
     if (!floorPass[P.f] && P.f < 2) return "WIN A CHAT WITH A GOTH GIRL TO OPEN THE STAIRS";
     if (P.f < 2) return "STAIRS ARE OPEN: GO UP";
     return "FIND THE MIDNIGHT MASS: FOLLOW THE RADAR";
@@ -3634,7 +3648,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
         }
         if (open) sfx_.open[0].material.opacity = 0.16 + Math.sin(frame * 0.08) * 0.08;
       }
-      hand.visible = !follow;
+      hand.visible = !follow && hadBeer;
       wallClip.constant = follow ? HEIGHT[P.f] * 0.5 : 999;
       if (follow) {
         const r = meRecs[P.f];
@@ -3848,9 +3862,9 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
   let ansFor = null;
   let lastZone = "", zoneT = 0;
   {
-    let build = "test";
+    let build = "final";
     try {
-      build = localStorage.getItem("henshaws_build") || "test";
+      build = localStorage.getItem("henshaws_build") || "final";
     } catch (e) {
     }
     if (build !== "final") {
@@ -3870,7 +3884,9 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
       });
     }
   }
-  window.__egg = { tp(f, x, y, a) {
+  window.__egg = { get hadBeer() {
+    return hadBeer;
+  }, tp(f, x, y, a) {
     P.f = f;
     P.x = x;
     P.y = y;
