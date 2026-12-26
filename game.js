@@ -5609,6 +5609,23 @@ function showHub(page = "main") {
     };
     L.appendChild(b);
   }
+  if (FINAL) {
+    let rb = $("restartAll");
+    if (rb) rb.remove();
+    if (doneArr().some(Boolean)) {
+      rb = document.createElement("button");
+      rb.id = "restartAll";
+      rb.className = "m64 alt";
+      rb.textContent = "\u21BA RESTART FROM THE BEGINNING";
+      rb.onclick = () => card("START AGAIN?", "This locks the levels and the short movie again, and you play from level 1.", [["YES, START AGAIN", () => {
+        for (const n of [1, 2, 3, 4]) delete save["done" + n];
+        store();
+        showHub("levels");
+      }], ["NO", () => {
+      }]]);
+      $("hubLevels").querySelector(".row64").before(rb);
+    }
+  }
   $("hubLevels").classList.toggle("alldone", doneArr().every(Boolean));
   if (current && current.dispose) current.dispose();
   current = null;
