@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#01030a">
+<title>Catch the Barman (preview)</title>
+<style>
+html,body{margin:0;height:100%;background:#01030a;color:#bff8ff;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top) 6px env(safe-area-inset-bottom)}
+#hud{display:flex;gap:14px;align-items:center;font-weight:800;font-size:15px;letter-spacing:.12em;text-shadow:0 0 6px #00d0ff}
+#hud .pints{color:#ffd23f;text-shadow:0 0 6px #ff9a00}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;border:2px solid #5ef0ff88;box-shadow:0 0 18px #00d0ff44;border-radius:4px;background:#05030c}
+#pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px);gap:6px}
+#pad button{font:800 22px ui-monospace,monospace;color:#bff8ff;background:#050b18;border:2px solid #5ef0ff66;border-radius:10px;touch-action:none}
+#pad button:active,#pad button.on{background:#0b2a44;border-color:#5ef0ff}
+#pad .u{grid-column:2}#pad .l{grid-column:1;grid-row:2}#pad .d{grid-column:2;grid-row:2}#pad .r{grid-column:3;grid-row:2}
+#card{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#01030acc;z-index:5;padding:20px}
+#card.show{display:flex}
+#card .box{max-width:420px;width:100%;text-align:center;background:#050b18f0;border:2px solid #ff3fa4;box-shadow:0 0 18px #ff3fa488;border-radius:12px;padding:22px 18px}
+#card h1{margin:0 0 12px;font-size:24px;letter-spacing:.12em;color:#ff7ac8;text-shadow:0 0 8px #ff3fa4}
+#card p{margin:0 0 14px;line-height:1.5;font-size:14px;color:#dff}
+#card .who{color:#ffd23f}
+#card .row{display:flex;gap:8px;justify-content:center;margin:6px 0 14px}
+#card .dp{font:800 13px ui-monospace,monospace;padding:8px 12px;border-radius:999px;background:#050b18;color:#bff8ff;border:1.5px solid #5ef0ff66}
+#card .dp.sel{border-color:#5ef0ff;box-shadow:0 0 10px #00d0ff88;background:#0b2a44}
+#card .go{font:800 18px ui-monospace,monospace;letter-spacing:.12em;padding:12px 26px;border-radius:10px;background:#2a1a00;color:#ffe9a8;border:2px solid #ffd23f;box-shadow:0 0 12px #ffb30066}
+@media (orientation:landscape) and (max-height:500px){#wrap{flex-direction:row;gap:18px}#pad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px)}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud"><span id="time">1:15</span><span class="pints" id="pints">PINTS 0/3</span></div>
+  <canvas id="c"></canvas>
+  <div id="pad"><button class="u" data-d="0">&#9650;&#xFE0E;</button><button class="l" data-d="3">&#9664;&#xFE0E;</button><button class="d" data-d="2">&#9660;&#xFE0E;</button><button class="r" data-d="1">&#9654;&#xFE0E;</button></div>
+</div>
+<div id="card"><div class="box" id="cardBox"></div></div>
+<script>
+// Catch the Barman: standalone preview of the Egg bar mini-game (user, 26 Dec 07:26-07:30).
+// The bar is rammed; bumping into the crowd cuts to this retro 2D maze. Chase the barman round the goths, catch him for a pint,
+// enough pints = the confidence to talk to the goths. Original pixel art drawn in code.
+'use strict';
+const T = 16; // tile size in game pixels
+const MAP = [
+  '###############',
+  '#......#......#',
+  '#.##.#.#.#.##.#',
+  '#....#...#....#',
+  '#.##.##.##.##.#',
+  '#.............#',
+  '###.#.###.#.###',
+  '#...#..#..#...#',
+  '#.###..#..###.#',
+  '#.............#',
+  '#.##.#####.##.#',
+  '#..#...#...#..#',
+  '##.#.#.#.#.#.##',
+  '#....#...#....#',
+  '#.##.##.##.##.#',
+  '#.............#',
+  '###############'];
+const W = MAP[0].length, H = MAP.length;
+const wall = (x, y) => x < 0 || y < 0 || x >= W || y >= H || MAP[y][x] === '#';
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+const DIFF = {easy: {pints: 2, bar: 3.4, rest: 1.7, time: 90, dancers: 2}, medium: {pints: 3, bar: 4.0, rest: 1.2, time: 75, dancers: 3}, hard: {pints: 4, bar: 4.5, rest: 0.8, time: 70, dancers: 4}};
+let diff = new URLSearchParams(location.search).get('d') || localStorage.getItem('henshaws_diff') || 'medium'; if (!DIFF[diff]) diff = 'medium';
+
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+cv.width = W * T; cv.height = H * T;
+function fit(){ const land = innerWidth > innerHeight && innerHeight < 500;
+  const availW = innerWidth - 16 - (land ? 200 : 0), availH = innerHeight - (land ? 50 : 190);
+  const s = Math.max(1, Math.min(availW / cv.width, availH / cv.height));
+  cv.style.width = Math.floor(cv.width * s) + 'px'; cv.style.height = Math.floor(cv.height * s) + 'px'; }
+addEventListener('resize', fit); fit();
+
+// ---------- pixel sprites (palette letters) ----------
+const PAL = {k: '#0a0710', K: '#1c1626', s: '#f1d9c7', S: '#d9b8a3', w: '#f4f4f4', p: '#8a3cff', P: '#b57bff', r: '#d8263b', g: '#7c8a96', y: '#ffd23f', Y: '#c98a12', b: '#3a2a1a', c: '#5ef0ff', m: '#ff3fa4', t: '#2bd9c0', e: '#ff3b3b', o: '#ff9a00', h: '#3a3a48', a: '#c0c6d0'};
+const SPR = {
+  nathan: [ // goth Nathan: black hair, pale face, black top full of holes, PVC trousers, purple boots
+    '....kkkkk.......','...kkkkkkk......','...kksssskk.....','...ksksskk......','....sssss.......','.....kss........',
+    '...kkkkkkkk.....','..kkskkkskk.....','..kkkkskkkk.....','..s.kkkkk.s.....','....kskkk.......','....hhhhh.......',
+    '....hh.hh.......','....hh.hh.......','...ppp.ppp......','...PPp.PPp......'],
+  barman: [ // white shirt, black waistcoat, tea towel, short hair
+    '.....bbbb.......','....bbbbbb......','....bssssb......','....ssksks......','....ssssss......','.....ssss.......',
+    '...wwkwwkww.....','..wwwkwwkwww....','..s.kkwwkk.s....','....kkwwkk.ww...','....kkkkkk.w....','....kkkkkk......',
+    '....kk..kk......','....kk..kk......','....kk..kk......','...kkk..kkk.....']
+};
+const PINT = ['..wwwwww..','.wwwwwwww.','.yyyyyyyy.','.yyyyyyyy.','.YyyyyyyY.','.YyyyyyyY.','.YYyyyyYY.','..YYYYYY..'];
+const cache = {};
+function sprite(name, rows, flip, tint){ const key = name + (flip ? 'f' : '') + (tint || ''); if (cache[key]) return cache[key];
+  const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length; const g = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.') return; let col = PAL[ch]; if (tint && ch === 'H') col = tint; g.fillStyle = col; g.fillRect(flip ? c.width - 1 - x : x, y, 1, 1); }));
+  return cache[key] = c; }
+// crowd goths seen from a high three-quarter view: hair colour, pale face, black clothes
+const HAIR = ['#0a0710', '#2bd9c0', '#ff3fa4', '#d8263b', '#8a3cff', '#0a0710', '#5ef0ff', '#0a0710'];
+const GOTH = ['....HHHHH.......','...HHHHHHH......','...HHssssH......','...HskskH.......','....sssss.......','....kkkkk.......',
+  '..kkkkkkkkk.....','..kkkakkkkk.....','..skkkkkkks.....','....kkkkk.......','....kk.kk.......','....kk.kk.......'];
+const DANCER = ['....HHHHH.......','...HHHHHHH......','...HHssssH......','...HsmsmH.......','....sssss.......','s...kkkkk...s...',
+  '.kkkkkkkkkkk....','....kkkkk.......','....kmmmk.......','....kkkkk.......','...kk...kk......','..kk.....kk.....','..aa.....aa.....'];
+
+// ---------- audio: little chip bleeps ----------
+let ac = null; const beep = (f, d = .08, type = 'square', v = .05, slide = 0) => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; if (slide) o.frequency.linearRampToValueAtTime(f + slide, ac.currentTime + d);
+  g.gain.value = v; g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {} };
+const jingle = notes => notes.forEach(([f, t, d], i) => setTimeout(() => beep(f, d || .12, 'square', .05), t));
+
+// ---------- game state ----------
+let st, raf = 0, last = 0;
+const floorTiles = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!wall(x, y)) floorTiles.push([x, y]);
+const crowd = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (wall(x, y)) crowd.push({x, y, hair: HAIR[(x * 7 + y * 13) % HAIR.length], ph: (x * 3 + y * 5) % 10, flip: (x + y) % 2});
+function bfs(sx, sy){ const d = Array.from({length: H}, () => Array(W).fill(1e9)); const q = [[sx, sy]]; d[sy][sx] = 0;
+  while (q.length) { const [x, y] = q.shift(); for (let k = 0; k < 4; k++) { const nx = x + DX[k], ny = y + DY[k]; if (!wall(nx, ny) && d[ny][nx] > d[y][x] + 1) { d[ny][nx] = d[y][x] + 1; q.push([nx, ny]); } } }
+  return d; }
+const ent = (x, y, dir) => ({x, y, tx: x, ty: y, dir, want: dir, moving: false});
+function reset(){ const D = DIFF[diff];
+  st = {t: D.time, pints: 0, need: D.pints, state: 'play', freeze: 0, msg: '', msgT: 0, stun: 0,
+    me: ent(7, 15, 0), bar: ent(7, 1, 2), barSpeed: D.bar, rest: 0, restIn: 4 + Math.random() * 2, dancers: []};
+  const spots = [[1, 5], [13, 5], [1, 9], [13, 9], [7, 9], [7, 5]];
+  for (let i = 0; i < D.dancers; i++) { const [x, y] = spots[i]; st.dancers.push(ent(x, y, i % 2 ? 1 : 3)); }
+  hud(); }
+function hud(){ const s = Math.max(0, Math.ceil(st.t)); document.getElementById('time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  document.getElementById('pints').textContent = 'PINTS ' + st.pints + '/' + st.need; }
+
+// grid movement: an entity walks tile to tile; at each tile it picks its next direction
+function step(e, speed, dt, choose){ let left = speed * dt;
+  while (left > 0) {
+    if (!e.moving) { const d = choose(e); if (d < 0 || wall(e.tx + DX[d], e.ty + DY[d])) return; e.dir = d; e.tx += DX[d]; e.ty += DY[d]; e.moving = true; }
+    const dx = e.tx - e.x, dy = e.ty - e.y, dist = Math.abs(dx) + Math.abs(dy);
+    if (dist <= left) { e.x = e.tx; e.y = e.ty; e.moving = false; left -= dist; }
+    else { e.x += Math.sign(dx) * left; e.y += Math.sign(dy) * left; left = 0; }
+  } }
+// player: buffered turns like an arcade game; reversing works mid-tile
+function playerDir(e){ if (!wall(e.tx + DX[e.want], e.ty + DY[e.want])) return e.want; return wall(e.tx + DX[e.dir], e.ty + DY[e.dir]) ? -1 : e.dir; }
+// barman: runs to the tile that keeps him furthest from you, never doubles back unless cornered
+function barDir(e){ const me = st.me, dme = bfs(Math.round(me.x), Math.round(me.y)); let best = -1, bs = -1e9;
+  for (let k = 0; k < 4; k++) { const nx = e.tx + DX[k], ny = e.ty + DY[k]; if (wall(nx, ny)) continue;
+    let s = dme[ny][nx] * 10 + Math.random() * 6; if (k === (e.dir + 2) % 4) s -= 25; // turning back is a last resort
+    // look one more tile ahead so he prefers corridors with a way out
+    let exits = 0; for (let j = 0; j < 4; j++) if (!wall(nx + DX[j], ny + DY[j])) exits++; s += exits * 2;
+    if (s > bs) { bs = s; best = k; } }
+  return best; }
+function danceDir(e){ const opts = []; for (let k = 0; k < 4; k++) if (!wall(e.tx + DX[k], e.ty + DY[k]) && k !== (e.dir + 2) % 4) opts.push(k);
+  if (!opts.length) return (e.dir + 2) % 4; if (opts.includes(e.dir) && Math.random() < .6) return e.dir; return opts[Math.floor(Math.random() * opts.length)]; }
+
+function say(m, t = 1.4){ st.msg = m; st.msgT = t; }
+function update(dt){
+  if (st.state !== 'play') return;
+  if (st.freeze > 0) { st.freeze -= dt; return; }
+  st.t -= dt; if (st.t <= 0) { st.t = 0; hud(); lose(); return; }
+  if (st.msgT > 0) st.msgT -= dt;
+  const me = st.me;
+  if (st.stun > 0) st.stun -= dt; else step(me, 5.2, dt, playerDir);
+  // barman: every few seconds he stops to serve someone, which is your chance
+  if (st.rest > 0) { st.rest -= dt; if (st.rest <= 0) st.restIn = 4 + Math.random() * 3; }
+  else { st.restIn -= dt; if (st.restIn <= 0 && !st.bar.moving) { st.rest = DIFF[diff].rest; beep(660, .06); } else step(st.bar, st.barSpeed, dt, barDir); }
+  for (const d of st.dancers) step(d, 2.4, dt, danceDir);
+  // bump into a dancing goth: shoved back, a short stagger
+  if (st.stun <= 0) for (const d of st.dancers) if (Math.abs(d.x - me.x) + Math.abs(d.y - me.y) < .7) {
+    st.stun = .75; beep(140, .18, 'sawtooth', .06, -60); say(['OI!', 'WATCH IT!', 'MIND MY BOOTS!', 'EXCUSE YOU!'][Math.floor(Math.random() * 4)]);
+    me.x = me.tx = Math.round(me.x - DX[me.dir] * .5); me.y = me.ty = Math.round(me.y - DY[me.dir] * .5); if (wall(me.tx, me.ty)) { me.tx = Math.round(me.x); me.ty = Math.round(me.y); } me.x = me.tx; me.y = me.ty; me.moving = false; break; }
+  // catch the barman
+  if (Math.abs(st.bar.x - me.x) + Math.abs(st.bar.y - me.y) < .75) catchHim();
+  hud(); }
+function catchHim(){ st.pints++; hud(); st.freeze = 1.1; jingle([[523, 0], [659, 90], [784, 180], [1046, 270, .2]]);
+  if (st.pints >= st.need) { say('CHEERS!', 2); setTimeout(win, 900); st.state = 'won'; return; }
+  say(['PINT ' + st.pints + '! CHEERS!', 'ANOTHER ONE? GO ON THEN!', 'NEARLY BRAVE ENOUGH...'][Math.min(st.pints - 1, 2)], 1.6);
+  // he legs it to the far side of the pub, a little quicker each time
+  const dme = bfs(Math.round(st.me.x), Math.round(st.me.y)); let far = floorTiles[0], fd = -1;
+  for (const [x, y] of floorTiles) if (dme[y][x] > fd && dme[y][x] < 1e9) { fd = dme[y][x]; far = [x, y]; }
+  Object.assign(st.bar, ent(far[0], far[1], 2)); st.barSpeed *= 1.06; st.rest = 0; st.restIn = 3 + Math.random() * 2; }
+
+// ---------- drawing ----------
+let tick = 0;
+function px(img, x, y, ox = 0, oy = 0){ cx.drawImage(img, Math.round(x * T + ox), Math.round(y * T + oy)); }
+function draw(){ tick++;
+  // sticky pub floor with a checker and a few spilled-drink glints
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { cx.fillStyle = wall(x, y) ? '#050309' : (x + y) % 2 ? '#2b1a3d' : '#231432'; cx.fillRect(x * T, y * T, T, T); }
+  // a glowing edge where the crowd meets the floor, so the way through reads at a glance
+  cx.fillStyle = '#ff3fa4aa'; for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) if (wall(x, y)) { if (!wall(x, y - 1) && y > 0) cx.fillRect(x * T, y * T, T, 1); if (!wall(x, y + 1)) cx.fillRect(x * T, y * T + T - 1, T, 1); if (x > 0 && !wall(x - 1, y)) cx.fillRect(x * T, y * T, 1, T); if (x < W - 1 && !wall(x + 1, y)) cx.fillRect(x * T + T - 1, y * T, 1, T); }
+  // disco light sweep
+  const lx = (Math.sin(tick / 70) * .5 + .5) * W * T, ly = (Math.cos(tick / 90) * .5 + .5) * H * T; const gr = cx.createRadialGradient(lx, ly, 4, lx, ly, 70); gr.addColorStop(0, '#ff3fa433'); gr.addColorStop(1, '#ff3fa400'); cx.fillStyle = gr; cx.fillRect(0, 0, W * T, H * T);
+  // the bar counter along the top, back walls round the sides
+  cx.fillStyle = '#2a1608'; cx.fillRect(0, 0, W * T, T); cx.fillStyle = '#6b3a12'; cx.fillRect(0, T - 4, W * T, 4); cx.fillStyle = '#c98a12'; cx.fillRect(0, T - 5, W * T, 1);
+  for (let x = 1; x < W - 1; x += 2) { cx.fillStyle = '#a0a8b8'; cx.fillRect(x * T + 6, 2, 2, 8); cx.fillStyle = '#ffd23f'; cx.fillRect(x * T + 5, 1, 4, 2); }
+  cx.fillStyle = '#0a0612'; cx.fillRect(0, T, T, (H - 1) * T); cx.fillRect((W - 1) * T, T, T, (H - 1) * T); cx.fillRect(0, (H - 1) * T, W * T, T);
+  cx.fillStyle = '#5ef0ff'; cx.font = 'bold 8px monospace'; cx.textAlign = 'center'; cx.fillText('E  G  G', W * T / 2, (H - 1) * T + 11);
+  // the crowd: packed goths, gently bobbing to the music
+  for (const g of crowd) { const bob = ((tick >> 4) + g.ph) % 6 < 3 ? 0 : -1; const img = sprite('goth' + g.flip, GOTH, g.flip, g.hair);
+    cx.fillStyle = '#00000066'; cx.fillRect(g.x * T + 2, g.y * T + 12, 12, 3); px(img, g.x, g.y, 0, 2 + bob); }
+  // dancing goths that wander about
+  for (const d of st.dancers) { const fr = (tick >> 3) % 2; const img = sprite('dancer' + fr, DANCER, fr, '#ff3fa4'); cx.fillStyle = '#00000066'; cx.fillRect(d.x * T + 2, d.y * T + 13, 12, 3); px(img, d.x, d.y, 0, 1 + (fr ? -1 : 0)); }
+  // barman
+  const b = st.bar, bf = b.dir === 3, bw = b.moving ? ((tick >> 2) % 2 ? -1 : 0) : 0;
+  cx.fillStyle = '#00000066'; cx.fillRect(b.x * T + 3, b.y * T + 14, 10, 2); px(sprite('barman', SPR.barman, bf), b.x, b.y, 0, bw);
+  if (st.rest > 0) { cx.fillStyle = '#ffd23f'; cx.fillText('!', b.x * T + 8, b.y * T - 1); }
+  // Nathan
+  const m = st.me, mf = m.dir === 3, mw = m.moving ? ((tick >> 2) % 2 ? -1 : 0) : 0;
+  if (!(st.stun > 0 && (tick >> 2) % 2)) { cx.fillStyle = '#00000066'; cx.fillRect(m.x * T + 3, m.y * T + 14, 10, 2); px(sprite('nathan', SPR.nathan, mf), m.x, m.y, 0, mw); }
+  // pint icons on the bar for each one you've earned
+  for (let i = 0; i < st.need; i++) { const img = sprite('pint', PINT); cx.globalAlpha = i < st.pints ? 1 : .25; cx.drawImage(img, W * T - 14 - i * 12, (H - 1) * T + 4); cx.globalAlpha = 1; }
+  if (st.msgT > 0 || st.freeze > 0) { cx.font = 'bold 10px monospace'; const w = cx.measureText(st.msg).width + 12, tx = Math.min(Math.max(m.x * T + 8, w / 2 + 2), W * T - w / 2 - 2), ty = Math.max(m.y * T - 6, 14);
+    cx.fillStyle = '#050b18ee'; cx.fillRect(tx - w / 2, ty - 10, w, 14); cx.strokeStyle = '#ff3fa4'; cx.strokeRect(tx - w / 2 + .5, ty - 9.5, w - 1, 13); cx.fillStyle = '#fff3a8'; cx.fillText(st.msg, tx, ty); }
+}
+function loop(t){ const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; update(dt); draw(); raf = requestAnimationFrame(loop); }
+
+// ---------- input: arrows/WASD, swipe on the screen, or the d-pad ----------
+let held = -1;
+const setWant = d => { if (!st) return; st.me.want = d; // reverse straight away, even between tiles
+  const me = st.me; if (me.moving && d === (me.dir + 2) % 4) { const ox = me.tx - DX[me.dir], oy = me.ty - DY[me.dir]; me.tx = ox; me.ty = oy; me.dir = d; } };
+const KEYS = {ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3};
+addEventListener('keydown', e => { if (e.code in KEYS) { e.preventDefault(); setWant(KEYS[e.code]); } if ((e.code === 'Enter' || e.code === 'Space') && card.classList.contains('show')) { const b = card.querySelector('.go'); if (b) b.click(); } });
+document.querySelectorAll('#pad button').forEach(b => { const d = +b.dataset.d;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); held = d; setWant(d); b.classList.add('on'); });
+  const up = () => { if (held === d) held = -1; b.classList.remove('on'); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); });
+held = -1; // a tap on the pad keeps you going that way, like a joystick flick
+let sw = null; cv.addEventListener('pointerdown', e => { sw = [e.clientX, e.clientY]; });
+addEventListener('pointermove', e => { if (!sw) return; const dx = e.clientX - sw[0], dy = e.clientY - sw[1]; if (Math.hypot(dx, dy) > 18) { setWant(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0)); sw = [e.clientX, e.clientY]; } });
+addEventListener('pointerup', () => { sw = null; });
+
+// ---------- cards ----------
+const card = document.getElementById('card'), box = document.getElementById('cardBox');
+function showCard(html, onGo){ box.innerHTML = html; card.classList.add('show'); const g = box.querySelector('.go'); if (g) g.onclick = () => { card.classList.remove('show'); beep(880, .05); onGo(); };
+  box.querySelectorAll('.dp').forEach(b => b.onclick = () => { diff = b.dataset.d; try { localStorage.setItem('henshaws_diff', diff); } catch (e) {} box.querySelectorAll('.dp').forEach(x => x.classList.toggle('sel', x === b)); box.querySelector('.need').textContent = DIFF[diff].pints; }); }
+function intro(){ reset(); st.state = 'intro'; showCard(`<h1>THE BAR IS RAMMED!</h1>
+  <p><span class="who">ADZ:</span> "Dude, let's get some beers in. This is a tough crowd."</p>
+  <p>The barman's dodging round the crowd collecting glasses. <b>Catch him</b> to get served. He stops now and then to serve someone (<span class="who">!</span>): that's your chance. Dancing goths shove you back.</p>
+  <p><span class="need">${DIFF[diff].pints}</span> pints = enough courage to talk to the goths.</p>
+  <div class="row">${Object.keys(DIFF).map(d => `<button class="dp${d === diff ? ' sel' : ''}" data-d="${d}">${d.toUpperCase()}</button>`).join('')}</div>
+  <button class="go">START</button><p style="margin:14px 0 0;font-size:11px;opacity:.7">Swipe, use the arrows, or arrow keys / WASD.</p>`, () => { reset(); jingle([[392, 0], [523, 110], [659, 220]]); }); }
+function win(){ st.state = 'won'; jingle([[523, 0], [659, 120], [784, 240], [1046, 360], [784, 480], [1046, 600, .3]]);
+  showCard(`<h1>SERVED!</h1><p><span class="who">BARMAN:</span> "Alright, alright! Snakebite and black. On the house, nice outfit."</p>
+  <p><span class="who">NATHAN:</span> "Cheers. Right... now I can talk to these goths."</p><p style="opacity:.75;font-size:12px">In the game, this is where it cuts back to 3D and the goths will talk to you.</p><button class="go">PLAY AGAIN</button>`, intro); }
+function lose(){ st.state = 'lost'; beep(220, .4, 'sawtooth', .06, -120);
+  showCard(`<h1>LAST ORDERS!</h1><p>The barman got away. You've only got ${st.pints} of ${st.need} pints, and nowhere near enough courage.</p><button class="go">TRY AGAIN</button>`, () => { reset(); }); }
+
+// sanity: every floor tile is reachable
+{ const d = bfs(7, 15); for (const [x, y] of floorTiles) if (d[y][x] >= 1e9) console.warn('unreachable tile', x, y); }
+window.__chase = {get st(){ return st; }, win, lose, setWant, catchHim};
+reset(); st.state = 'intro'; raf = requestAnimationFrame(loop); intro();
+</script>
+</body>
+</html>
