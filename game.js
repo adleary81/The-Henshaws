@@ -5456,9 +5456,10 @@ var LEVELS = [
 n64(true);
 var FINAL = true;
 var SCREEN_MSG = "MOVIE UNLOCKED! CONTACT ADAM TO SCHEDULE A SCREENING.";
-var screening = () => card("MOVIE UNLOCKED!", "Contact Adam to schedule a screening.", [["OK", () => {
+var SCREEN_POP = "After a hugely successful opening day, the movie has gone back for redevelopment.<br><br>The studio is currently searching for writers, voice actors and a composer.<br><br>Think you've got what it takes? Contact Adam.";
+var screening = () => card("SCHEDULE A SCREENING", SCREEN_POP, [["OK", () => {
 }]]);
-var filmHtml = () => '<div class="code">\u{1F513} MOVIE UNLOCKED!<br>Contact Adam to schedule a screening.</div>';
+var filmHtml = () => '<div class="code">\u{1F513} MOVIE UNLOCKED!<br>' + SCREEN_POP + "</div>";
 var SAVE_KEY = FINAL ? "henshaws_final" : "henshaws";
 var save = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
 var doneArr = () => [1, 2, 3, 4].map((n) => !!save["done" + n]);
