@@ -5353,7 +5353,7 @@ function tickList({ done, just = 0, locked: locked2 = () => false, extra = "", t
     el.innerHTML = `<div class="sub">CHRISTMAS EVE 2005 \xB7 THE NIGHT\u2019S LIST</div><h2>${title || (all ? "THE NIGHT IS SAVED" : just ? "LEVEL " + just + " DONE" : "TO DO")}</h2><ul>${JOBS.map((j, i) => {
       const n = i + 1, d = done[i] && n !== just;
       return `<li data-n="${n}" class="${d ? "done" : ""} ${locked2(n) && !done[i] ? "lock" : ""}"><span class="box">${d ? TICK : ""}</span><span>${j}</span>${locked2(n) && !done[i] ? '<span class="lk" style="margin-left:auto">\u{1F512}</span>' : ""}</li>`;
-    }).join("")}<li class="${all ? "done" : "lock"} film"><span class="box"></span><span>REDEVELOPMENT</span><span style="margin-left:auto">${all ? "\u{1F513}" : "\u{1F512}"}</span></li></ul>${extra}${endBtn ? `<button class="endb">${endBtn}</button>` : ""}<div class="tap">${pick ? "" : auto ? "TAP TO SKIP" : "TAP TO CARRY ON"}</div>`;
+    }).join("")}<li class="done film"><span class="box"></span><span>REDEVELOPMENT</span><span style="margin-left:auto">\u{1F513}</span></li></ul>${extra}${endBtn ? `<button class="endb">${endBtn}</button>` : ""}<div class="tap">${pick ? "" : auto ? "TAP TO SKIP" : "TAP TO CARRY ON"}</div>`;
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add("on"));
     let ready3 = false;
@@ -5456,7 +5456,7 @@ var LEVELS = [
 n64(true);
 var FINAL = true;
 var CASTING_URL = "https://adleary81.github.io/The-Henshaws/casting.html";
-var REDEV_POP = "After a hugely successful opening day, the movie has gone back for redevelopment.<br><br>The studio is currently searching for writers, voice actors and a composer.<br><br>Think you've got what it takes?";
+var REDEV_POP = "After a hugely successful test screening, the movie that had been made about the Henshaws' fateful night of 2005 has gone back for redevelopment.<br><br>The studio is currently searching for voice actors, writers and a composer.<br><br>Think you've got what it takes?";
 var openCasting = () => {
   if (location.hostname === "adleary81.github.io") location.href = "casting.html";
   else window.open(CASTING_URL, "_blank", "noopener");
@@ -5467,7 +5467,8 @@ var filmHtml = () => `<div class="code">\u{1F513} REDEVELOPMENT UNLOCKED!<br>You
 var SAVE_KEY = FINAL ? "henshaws_final" : "henshaws";
 var save = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
 var doneArr = () => [1, 2, 3, 4].map((n) => !!save["done" + n]);
-var locked = (n) => FINAL && n > 1 && !save["done" + (n - 1)] && !save["done" + n];
+var ALL_OPEN = true;
+var locked = (n) => !ALL_OPEN && FINAL && n > 1 && !save["done" + (n - 1)] && !save["done" + n];
 async function ticked(n) {
   const all = doneArr().every(Boolean), first = all && !save.allShown;
   if (first) {
@@ -5590,7 +5591,7 @@ function showHub(page = "main") {
     L.appendChild(b);
   }
   if (FINAL) {
-    const all = doneArr().every(Boolean), b = document.createElement("button");
+    const all = ALL_OPEN || doneArr().every(Boolean), b = document.createElement("button");
     b.className = "lv film" + (all ? "" : " locked");
     b.innerHTML = `<span class="n">NEW \xB7 HENSHAWS STUDIOS</span><span class="t">REDEVELOPMENT</span><span class="d">${all ? "THE MOVIE HAS GONE BACK FOR REDEVELOPMENT. THE STUDIO IS HIRING." : "LOCKED. COMPLETE THE GAME TO UNLOCK IT."}</span><span class="pad">${all ? "\u{1F3AC}" : "\u{1F512}"}</span>`;
     b.onclick = () => {
@@ -5606,7 +5607,7 @@ function showHub(page = "main") {
       rb.id = "restartAll";
       rb.className = "m64 alt";
       rb.textContent = "\u21BA RESTART FROM THE BEGINNING";
-      rb.onclick = () => card("START AGAIN?", "This locks the levels and the redevelopment again, and you play from level 1.", [["YES, START AGAIN", () => {
+      rb.onclick = () => card("START AGAIN?", "This clears your ticks so you can play the night again from level 1. Every level and the redevelopment stay open.", [["YES, START AGAIN", () => {
         for (const n of [1, 2, 3, 4]) delete save["done" + n];
         store();
         showHub("levels");
