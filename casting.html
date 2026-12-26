@@ -36,10 +36,10 @@ button:active{background:#0b2a44}
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="index.html">‹ BACK TO THE GAME</a>
+  <a class="back" href="index.html?home=1">‹ BACK TO THE GAME</a>
   <div class="studio">HENSHAWS STUDIOS</div>
   <h1>CASTING CALL</h1>
-  <p class="intro">After a hugely successful opening day, the movie has gone back for redevelopment. The studio is currently searching for voice actors, writers and a composer. Think you could voice one of these parts?</p>
+  <p class="intro">After a hugely successful test screening, the movie that had been made about the Henshaws' fateful night of 2005 has gone back for redevelopment. The studio is currently searching for voice actors, writers and a composer. Think you could voice one of these parts?</p>
 
   <h2>THE PARTS</h2>
   <div id="parts"></div>
@@ -49,27 +49,27 @@ button:active{background:#0b2a44}
 
   <div class="addr">APPLY NOW AT:<br><b>Henshaws Studios</b><br><b>The Henshaws WhatsApp Group Chat</b></div>
   <p class="small">Tap APPLY and your phone opens a ready-made message. Send it to the group chat.</p>
-  <a class="back end" href="index.html">‹ BACK TO THE GAME</a>
+  <a class="back end" href="index.html?home=1">‹ BACK TO THE GAME</a>
 </div>
 <div id="toast"></div>
 <script>
 // Casting call (user, 26 Dec 08:02-08:03): a card per character, "the type of person who could play them", then additional jobs.
 // Applying goes through the friends' WhatsApp group, no phone number on the site.
 const PARTS = [
-  {id: 'adam', name: 'ADAM', role: 'THE CAN COLLECTOR · LEAD',
-   line: "Must have gone to art college, and read a book on 3D Studio Max. Absolutely no knowledge about the world, or anything else, is required.<br><br><i>Bonus:</i> can say \u201cbeer can Christmas tree\u201d with total sincerity."},
-  {id: 'nathan', name: 'NATHAN', role: 'THE CHARMER · GOTH NAT',
+  {id: 'adam', name: 'ADAM',
+   line: "Must have gone to art college, and read at least one book. That book should be the 3D Studio Max Bible. Absolutely no knowledge about the world, or anything else, is required.<br><br><i>Bonus:</i> can say \u201cbeer can Christmas tree\u201d with total sincerity."},
+  {id: 'nathan', name: 'NATHAN',
    line: "This is a very unique role. The ideal candidate will be educated to university lecturer level, and incredibly well read and watched. You're the sort of person who might enjoy spending Saturday night in dive bars and goth clubs, then Sunday visiting art galleries, rounded off with a trip to the opera. You will also have the ability to instantly come up with jokes on any subject, ideally with an off switch. If you don't have an off switch, we will make an exception for the right person.<br><br><i>Time travel experience is a bonus.</i>"},
-  {id: 'adz', name: 'HAIRY ADZ', role: 'THE CHEF · GOTH HAIRY ADAM',
+  {id: 'adz', name: 'HAIRY ADZ',
    line: "We're looking for a gentleman who enjoys the finer things in life. A true foodie, the sort of man who travels the world in search of the finest cuisine. Immaculately groomed, with no fewer than two hours a day set aside for showering.<br><br>Must be able to hike, lead a team on an adventure, and survive for days in the wild on nothing but insects and his own wee.<br><br>This role contains action hero sequences. Must have knowledge of rock climbing, abseiling and jumping off waterfalls. Must be willing to get shredded for an action role, following Hollywood's latest workout routine.<br><br><b>Must love dive bars and extremely loud rock music. And use these kinds of emojis: \u{1F918}\u{1F918}\u{1F60E}\u{1F37B}</b>"},
-  {id: 'gareth', name: 'GARETH', role: 'THE HOUSEMATE · ASLEEP',
+  {id: 'gareth', name: 'GARETH',
    line: "Anybody can do this role. Only requirement is the ability to sleep.<br><br><i>Snoring is a bonus.</i>"}];
 const JOBS = [
   {icon: '\u270D\uFE0F', name: 'SCRIPT WRITERS', line: "We're looking for the sort of person with fresh ideas for redevelopment and improvement.", ask: 'a script writer'},
   {icon: '\u{1F3B9}', name: 'COMPOSER', line: "We're looking for the sort of person who can write a proper film score. Synths, guitars and sleigh bells all welcome.", ask: 'the composer'}];
 
 const $ = id => document.getElementById(id);
-$('parts').innerHTML = PARTS.map(p => `<div class="part"><img src="ui/cast_${p.id}.webp" alt=""><div><div class="t">${p.name}</div><div class="r">${p.role}</div><p>${p.line}</p><div class="q">Think you could voice this part?</div><button data-msg="I'd like to audition for the part of ${p.name} in The Henshaws movie.">APPLY FOR ${p.name}</button></div></div>`).join('');
+$('parts').innerHTML = PARTS.map(p => `<div class="part"><img src="ui/cast_${p.id}.webp" alt=""><div><div class="t">${p.name}</div><p>${p.line}</p><div class="q">Think you could voice this part?</div><button data-msg="I'd like to audition for the part of ${p.name} in The Henshaws movie.">APPLY FOR ${p.name}</button></div></div>`).join('');
 $('jobs').innerHTML = JOBS.map(j => `<div class="part job"><div class="ic">${j.icon}</div><div><div class="t">${j.name}</div><p>${j.line}</p><button data-msg="I'd like to apply to be ${j.ask} on The Henshaws movie.">APPLY</button></div></div>`).join('');
 function toast(t){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 4200); }
 document.addEventListener('click', e => { const b = e.target.closest('button[data-msg]'); if (!b) return;
