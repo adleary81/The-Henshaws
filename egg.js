@@ -3378,6 +3378,15 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
           [[2.5, 2.5, "Dance_06"], [2.6, 6.4, "Dance_07"], [8.5, 2.5, "Dance_08"], [8.6, 5, "Dance_01"], [4.6, 6.6, "Bar_03"]],
           [[2.6, 2.6, "Dance_02"], [12.8, 2.6, "Dance_05"], [12.9, 6.3, "Dance_03"], [5, 2.4, "Bar_04"], [2.6, 6.2, "Bar_05"], [10, 2.4, "Dance_07"]]
         ][f];
+        if (f === 0) {
+          const NAMES2 = ["Bar_01", "Bar_02", "Bar_03", "Bar_04", "Bar_05", "Dance_01", "Dance_02", "Dance_03", "Dance_04", "Dance_05", "Dance_06", "Dance_07", "Dance_08"];
+          let k = 0;
+          for (const [row, z] of [[0, 7.5], [1, 7]]) for (let x = 2.35 + row * 0.22; x <= 8.75; x += 0.44) {
+            const j = Math.sin(k * 12.9898) * 43758.5453, r = j - Math.floor(j);
+            CARDS.push([x + (r - 0.5) * 0.12, z + (r - 0.5) * 0.1, NAMES2[(k * 5 + row * 3) % NAMES2.length]]);
+            k++;
+          }
+        }
         const tl = new THREE.TextureLoader();
         for (const [cx2, cz2, name] of CARDS) {
           const t2 = tl.load("models/cards/" + name + ".webp", (tt) => {
