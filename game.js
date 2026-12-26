@@ -5459,8 +5459,8 @@ var SCREEN_MSG = "MOVIE UNLOCKED! CONTACT ADAM TO SCHEDULE A SCREENING.";
 var SCREEN_POP = "After a hugely successful opening day, the movie has gone back for redevelopment.<br><br>The studio is currently searching for writers, voice actors and a composer.<br><br>Think you've got what it takes? Contact Adam.";
 var ROLES = [["WRITER", "a writer"], ["VOICE ACTOR", "a voice actor"], ["COMPOSER", "the composer"]];
 function applyFor(role) {
-  const text = `Hi Adam! I finished The Henshaws. I hear the movie has gone back for redevelopment, and I'd like to apply to be ${role}.`;
-  const thanks = () => card("APPLICATION SENT?", "Send it to Adam, and the studio will be in touch.", [["OK", () => {
+  const text = `I finished The Henshaws! I hear the movie has gone back for redevelopment, and I'd like to apply to be ${role}.`;
+  const thanks = () => card("APPLICATION SENT?", "Post it in THE HENSHAWS group chat, and the studio will be in touch.", [["OK", () => {
   }]]);
   if (navigator.share) {
     navigator.share({ text }).then(thanks, (e) => {
@@ -5473,7 +5473,7 @@ function applyFor(role) {
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   thanks();
 }
-var roles = () => card("WHICH ROLE?", "Pick the job you want. Your phone will open a message to send to Adam.", [...ROLES.map(([l, r]) => [l, () => applyFor(r)]), ["BACK", () => screening(), "alt"]]);
+var roles = () => card("WHICH ROLE?", "Pick the job you want. Your phone opens a ready-made message: send it to THE HENSHAWS group chat on WhatsApp to apply.", [...ROLES.map(([l, r]) => [l, () => applyFor(r)]), ["BACK", () => screening(), "alt"]]);
 var screening = () => card("SCHEDULE A SCREENING", SCREEN_POP, [["I'M INTERESTED", roles], ["OK", () => {
 }, "alt"]]);
 var filmHtml = () => '<div class="code">\u{1F513} MOVIE UNLOCKED!<br>' + SCREEN_POP + "</div>";
