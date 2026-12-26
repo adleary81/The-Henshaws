@@ -844,6 +844,31 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
       finish("door");
       return;
     }
+  }, startChase = function() {
+    state = "chase";
+    autoE = null;
+    jx = jy = 0;
+    for (const k in key) key[k] = 0;
+    const f = document.createElement("iframe");
+    f.id = "chase64";
+    f.src = "bar_chase.html?egg=1&d=" + encodeURIComponent((() => {
+      try {
+        return localStorage.getItem("henshaws_diff") || "medium";
+      } catch (_) {
+        return "medium";
+      }
+    })());
+    f.setAttribute("allow", "autoplay");
+    f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:80;background:#01030a";
+    document.body.appendChild(f);
+  }, endChase = function() {
+    const f = document.getElementById("chase64");
+    if (f) f.remove();
+    if (state !== "chase") return;
+    state = "play";
+    hadBeer = true;
+    sfx("pint");
+    banner("GOT A BEER! NOW TALK TO THE GOTHS. FIND OUT WHERE THE MIDNIGHT MASS IS.");
   }, finish = function(why) {
     endWhy = why;
     state = "end";
@@ -959,7 +984,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
     if (!EGG_D.hints) return;
     if (state !== "play" || talk || hold || showMap) return setHint("");
     if (lastWrongT && frame - lastWrongT < 60 * 14) return setHint("WRONG ANSWER. ASK YOUR MATES FOR A HINT (WALK UP TO ONE), THEN TRY HER AGAIN.");
-    if (!hadBeer) return setHint("GET A BEER FIRST: THE BARMAN IS AT THE LONG BAR, " + dirWord(5.5, 7.6) + ". JUST WALK UP TO HIM.");
+    if (!hadBeer) return setHint("GET A BEER FIRST: THE BAR IS " + dirWord(5.5, 7.6) + ". WALK INTO THE CROWD AND CATCH THE BARMAN.");
     if (P.f === 2) return setHint("THE MIDNIGHT MASS IS BEHIND THE LOFT BAR, " + dirWord(star.x, star.y) + ". FOLLOW THE RADAR.");
     if (!floorPass[P.f]) {
       let best = null, bd = 1e9;
@@ -986,14 +1011,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
         sub("GOTH", "Whoa, cool outfit. I\u2019ve never met a goth like you before.");
       }
     }
-    if (state === "play" && !hadBeer && P.f === 0 && !talk && !hold && Math.hypot(P.x - 5.5, P.y - 7.6) < 1.35) {
-      hadBeer = true;
-      sfx("pint");
-      autoE = null;
-      sub("BARMAN", "Pint of snakebite and black. On the house, nice outfit.");
-      sub("NATHAN", "Cheers. Right, now I can talk to these goths.");
-      banner("GOT A BEER! NOW TALK TO THE GOTHS. FIND OUT WHERE THE MIDNIGHT MASS IS.");
-    }
+    if (state === "play" && !hadBeer && P.f === 0 && !talk && !hold && !subBusy && Math.hypot(P.x - 5.5, P.y - 7.6) < 1.35) startChase();
     if (state === "play" && !talk && !hold && !subBusy && !showMap) {
       const e = facing(1.25);
       if (e && e !== autoE) {
@@ -2171,6 +2189,9 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
       use();
       return;
     }
+  });
+  addEventListener("message", (e) => {
+    if (e.data && e.data.chase === "won") endChase();
   });
   let ac = null;
   let beatT = 0, step = 0;
@@ -3884,7 +3905,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
       });
     }
   }
-  window.__egg = { get hadBeer() {
+  window.__egg = { endChase, get hadBeer() {
     return hadBeer;
   }, tp(f, x, y, a) {
     P.f = f;

@@ -67,6 +67,8 @@ const DIFF = {easy: {pints: 2, bar: 3.4, rest: 1.7, time: 90, dancers: 2}, mediu
 // (user, 26 Dec 07:54) a dancing goth hits you: EASY just shoves you back, MEDIUM also costs time, HARD also costs a life
 const HIT_TIME = 5, LIVES = 3;
 const HIT_TEXT = {easy: 'Dancing goths shove you back.', medium: 'Dancing goths shove you back and cost you ' + HIT_TIME + ' seconds.', hard: 'Dancing goths shove you back and cost you a life (' + LIVES + ' lives).'};
+// (user, 26 Dec 14:39) Egg opens this as its bar mini-game: ?egg=1 hides the difficulty pick and hands the win back to the club
+const EGG = new URLSearchParams(location.search).get('egg') === '1';
 let diff = new URLSearchParams(location.search).get('d') || localStorage.getItem('henshaws_diff') || 'medium'; if (!DIFF[diff]) diff = 'medium';
 
 const cv = document.getElementById('c'), cx = cv.getContext('2d');
@@ -233,11 +235,11 @@ function intro(){ reset(); st.state = 'intro'; showCard(`<h1>THE BAR IS RAMMED!<
   <p><span class="who">ADZ:</span> "Dude, let's get some beers in. This is a tough crowd."</p>
   <p>The barman's dodging round the crowd collecting glasses. <b>Catch him</b> to get served. He stops now and then to serve someone (<span class="who">!</span>): that's your chance. <span class="hit">${HIT_TEXT[diff]}</span></p>
   <p><span class="need">${DIFF[diff].pints}</span> pints = enough courage to talk to the goths.</p>
-  <div class="row">${Object.keys(DIFF).map(d => `<button class="dp${d === diff ? ' sel' : ''}" data-d="${d}">${d.toUpperCase()}</button>`).join('')}</div>
+  ${EGG ? '' : `<div class="row">${Object.keys(DIFF).map(d => `<button class="dp${d === diff ? ' sel' : ''}" data-d="${d}">${d.toUpperCase()}</button>`).join('')}</div>`}
   <button class="go">START</button><p style="margin:14px 0 0;font-size:11px;opacity:.7">Swipe, use the arrows, or arrow keys / WASD.</p>`, () => { reset(); jingle([[392, 0], [523, 110], [659, 220]]); }); }
 function win(){ st.state = 'won'; jingle([[523, 0], [659, 120], [784, 240], [1046, 360], [784, 480], [1046, 600, .3]]);
   showCard(`<h1>SERVED!</h1><p><span class="who">BARMAN:</span> "Alright, alright! Snakebite and black. On the house, nice outfit."</p>
-  <p><span class="who">NATHAN:</span> "Cheers. Right... now I can talk to these goths."</p><p style="opacity:.75;font-size:12px">In the game, this is where it cuts back to 3D and the goths will talk to you.</p><button class="go">PLAY AGAIN</button>`, intro); }
+  <p><span class="who">NATHAN:</span> "Cheers. Right... now I can talk to these goths."</p>${EGG ? '<button class="go">BACK TO THE CLUB</button>' : '<p style="opacity:.75;font-size:12px">In the game, this is where it cuts back to 3D and the goths will talk to you.</p><button class="go">PLAY AGAIN</button>'}`, EGG ? () => { try { parent.postMessage({chase: 'won'}, '*'); } catch (e) {} } : intro); }
 function knocked(){ st.state = 'lost'; beep(180, .5, 'sawtooth', .07, -140);
   showCard(`<h1>BOUNCED!</h1><p>Too many goths bumped. The bouncer's had a word, and you're out of lives with ${st.pints} of ${st.need} pints.</p><button class="go">TRY AGAIN</button>`, () => { reset(); }); }
 function lose(){ st.state = 'lost'; beep(220, .4, 'sawtooth', .06, -120);
