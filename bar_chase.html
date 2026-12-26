@@ -31,7 +31,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;border:2px solid #5
 </head>
 <body>
 <div id="wrap">
-  <div id="hud"><span id="time">1:15</span><span class="pints" id="pints">PINTS 0/3</span></div>
+  <div id="hud"><span id="time">1:15</span><span class="pints" id="pints">PINTS 0/3</span><span id="lives" style="color:#ff3b5c;text-shadow:0 0 6px #ff3fa4"></span></div>
   <canvas id="c"></canvas>
   <div id="pad"><button class="u" data-d="0">&#9650;&#xFE0E;</button><button class="l" data-d="3">&#9664;&#xFE0E;</button><button class="d" data-d="2">&#9660;&#xFE0E;</button><button class="r" data-d="1">&#9654;&#xFE0E;</button></div>
 </div>
@@ -64,6 +64,9 @@ const W = MAP[0].length, H = MAP.length;
 const wall = (x, y) => x < 0 || y < 0 || x >= W || y >= H || MAP[y][x] === '#';
 const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
 const DIFF = {easy: {pints: 2, bar: 3.4, rest: 1.7, time: 90, dancers: 2}, medium: {pints: 3, bar: 4.0, rest: 1.2, time: 75, dancers: 3}, hard: {pints: 4, bar: 4.5, rest: 0.8, time: 70, dancers: 4}};
+// (user, 26 Dec 07:54) a dancing goth hits you: EASY just shoves you back, MEDIUM also costs time, HARD also costs a life
+const HIT_TIME = 5, LIVES = 3;
+const HIT_TEXT = {easy: 'Dancing goths shove you back.', medium: 'Dancing goths shove you back and cost you ' + HIT_TIME + ' seconds.', hard: 'Dancing goths shove you back and cost you a life (' + LIVES + ' lives).'};
 let diff = new URLSearchParams(location.search).get('d') || localStorage.getItem('henshaws_diff') || 'medium'; if (!DIFF[diff]) diff = 'medium';
 
 const cv = document.getElementById('c'), cx = cv.getContext('2d');
@@ -114,13 +117,14 @@ function bfs(sx, sy){ const d = Array.from({length: H}, () => Array(W).fill(1e9)
   return d; }
 const ent = (x, y, dir) => ({x, y, tx: x, ty: y, dir, want: dir, moving: false});
 function reset(){ const D = DIFF[diff];
-  st = {t: D.time, pints: 0, need: D.pints, state: 'play', freeze: 0, msg: '', msgT: 0, stun: 0,
+  st = {t: D.time, lives: LIVES, pints: 0, need: D.pints, state: 'play', freeze: 0, msg: '', msgT: 0, stun: 0,
     me: ent(7, 15, 0), bar: ent(7, 1, 2), barSpeed: D.bar, rest: 0, restIn: 4 + Math.random() * 2, dancers: []};
   const spots = [[1, 5], [13, 5], [1, 9], [13, 9], [7, 9], [7, 5]];
   for (let i = 0; i < D.dancers; i++) { const [x, y] = spots[i]; st.dancers.push(ent(x, y, i % 2 ? 1 : 3)); }
   hud(); }
 function hud(){ const s = Math.max(0, Math.ceil(st.t)); document.getElementById('time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  document.getElementById('pints').textContent = 'PINTS ' + st.pints + '/' + st.need; }
+  document.getElementById('pints').textContent = 'PINTS ' + st.pints + '/' + st.need;
+  document.getElementById('lives').textContent = diff === 'hard' ? '\u2665\uFE0E'.repeat(Math.max(0, st.lives)) + '\u2661\uFE0E'.repeat(LIVES - Math.max(0, st.lives)) : ''; }
 
 // grid movement: an entity walks tile to tile; at each tile it picks its next direction
 function step(e, speed, dt, choose){ let left = speed * dt;
@@ -157,7 +161,10 @@ function update(dt){
   for (const d of st.dancers) step(d, 2.4, dt, danceDir);
   // bump into a dancing goth: shoved back, a short stagger
   if (st.stun <= 0) for (const d of st.dancers) if (Math.abs(d.x - me.x) + Math.abs(d.y - me.y) < .7) {
-    st.stun = .75; beep(140, .18, 'sawtooth', .06, -60); say(['OI!', 'WATCH IT!', 'MIND MY BOOTS!', 'EXCUSE YOU!'][Math.floor(Math.random() * 4)]);
+    st.stun = .75; beep(140, .18, 'sawtooth', .06, -60); let line = ['OI!', 'WATCH IT!', 'MIND MY BOOTS!', 'EXCUSE YOU!'][Math.floor(Math.random() * 4)];
+    if (diff === 'medium') { st.t = Math.max(0, st.t - HIT_TIME); line += ' -' + HIT_TIME + ' SEC'; }
+    if (diff === 'hard') { st.lives--; line += ' -1 LIFE'; if (st.lives <= 0) { hud(); say(line); knocked(); return; } }
+    say(line);
     me.x = me.tx = Math.round(me.x - DX[me.dir] * .5); me.y = me.ty = Math.round(me.y - DY[me.dir] * .5); if (wall(me.tx, me.ty)) { me.tx = Math.round(me.x); me.ty = Math.round(me.y); } me.x = me.tx; me.y = me.ty; me.moving = false; break; }
   // catch the barman
   if (Math.abs(st.bar.x - me.x) + Math.abs(st.bar.y - me.y) < .75) catchHim();
@@ -221,16 +228,18 @@ addEventListener('pointerup', () => { sw = null; });
 // ---------- cards ----------
 const card = document.getElementById('card'), box = document.getElementById('cardBox');
 function showCard(html, onGo){ box.innerHTML = html; card.classList.add('show'); const g = box.querySelector('.go'); if (g) g.onclick = () => { card.classList.remove('show'); beep(880, .05); onGo(); };
-  box.querySelectorAll('.dp').forEach(b => b.onclick = () => { diff = b.dataset.d; try { localStorage.setItem('henshaws_diff', diff); } catch (e) {} box.querySelectorAll('.dp').forEach(x => x.classList.toggle('sel', x === b)); box.querySelector('.need').textContent = DIFF[diff].pints; }); }
+  box.querySelectorAll('.dp').forEach(b => b.onclick = () => { diff = b.dataset.d; try { localStorage.setItem('henshaws_diff', diff); } catch (e) {} box.querySelectorAll('.dp').forEach(x => x.classList.toggle('sel', x === b)); box.querySelector('.need').textContent = DIFF[diff].pints; box.querySelector('.hit').textContent = HIT_TEXT[diff]; }); }
 function intro(){ reset(); st.state = 'intro'; showCard(`<h1>THE BAR IS RAMMED!</h1>
   <p><span class="who">ADZ:</span> "Dude, let's get some beers in. This is a tough crowd."</p>
-  <p>The barman's dodging round the crowd collecting glasses. <b>Catch him</b> to get served. He stops now and then to serve someone (<span class="who">!</span>): that's your chance. Dancing goths shove you back.</p>
+  <p>The barman's dodging round the crowd collecting glasses. <b>Catch him</b> to get served. He stops now and then to serve someone (<span class="who">!</span>): that's your chance. <span class="hit">${HIT_TEXT[diff]}</span></p>
   <p><span class="need">${DIFF[diff].pints}</span> pints = enough courage to talk to the goths.</p>
   <div class="row">${Object.keys(DIFF).map(d => `<button class="dp${d === diff ? ' sel' : ''}" data-d="${d}">${d.toUpperCase()}</button>`).join('')}</div>
   <button class="go">START</button><p style="margin:14px 0 0;font-size:11px;opacity:.7">Swipe, use the arrows, or arrow keys / WASD.</p>`, () => { reset(); jingle([[392, 0], [523, 110], [659, 220]]); }); }
 function win(){ st.state = 'won'; jingle([[523, 0], [659, 120], [784, 240], [1046, 360], [784, 480], [1046, 600, .3]]);
   showCard(`<h1>SERVED!</h1><p><span class="who">BARMAN:</span> "Alright, alright! Snakebite and black. On the house, nice outfit."</p>
   <p><span class="who">NATHAN:</span> "Cheers. Right... now I can talk to these goths."</p><p style="opacity:.75;font-size:12px">In the game, this is where it cuts back to 3D and the goths will talk to you.</p><button class="go">PLAY AGAIN</button>`, intro); }
+function knocked(){ st.state = 'lost'; beep(180, .5, 'sawtooth', .07, -140);
+  showCard(`<h1>BOUNCED!</h1><p>Too many goths bumped. The bouncer's had a word, and you're out of lives with ${st.pints} of ${st.need} pints.</p><button class="go">TRY AGAIN</button>`, () => { reset(); }); }
 function lose(){ st.state = 'lost'; beep(220, .4, 'sawtooth', .06, -120);
   showCard(`<h1>LAST ORDERS!</h1><p>The barman got away. You've only got ${st.pints} of ${st.need} pints, and nowhere near enough courage.</p><button class="go">TRY AGAIN</button>`, () => { reset(); }); }
 
