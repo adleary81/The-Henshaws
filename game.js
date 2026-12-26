@@ -5353,7 +5353,7 @@ function tickList({ done, just = 0, locked: locked2 = () => false, extra = "", t
     el.innerHTML = `<div class="sub">CHRISTMAS EVE 2005 \xB7 THE NIGHT\u2019S LIST</div><h2>${title || (all ? "THE NIGHT IS SAVED" : just ? "LEVEL " + just + " DONE" : "TO DO")}</h2><ul>${JOBS.map((j, i) => {
       const n = i + 1, d = done[i] && n !== just;
       return `<li data-n="${n}" class="${d ? "done" : ""} ${locked2(n) && !done[i] ? "lock" : ""}"><span class="box">${d ? TICK : ""}</span><span>${j}</span>${locked2(n) && !done[i] ? '<span class="lk" style="margin-left:auto">\u{1F512}</span>' : ""}</li>`;
-    }).join("")}<li class="${all ? "done" : "lock"} film"><span class="box"></span><span>${all ? "SCHEDULE A SCREENING" : "THE SHORT MOVIE"}</span><span style="margin-left:auto">${all ? "\u{1F513}" : "\u{1F512}"}</span></li></ul>${extra}${endBtn ? `<button class="endb">${endBtn}</button>` : ""}<div class="tap">${pick ? "" : auto ? "TAP TO SKIP" : "TAP TO CARRY ON"}</div>`;
+    }).join("")}<li class="${all ? "done" : "lock"} film"><span class="box"></span><span>REDEVELOPMENT</span><span style="margin-left:auto">${all ? "\u{1F513}" : "\u{1F512}"}</span></li></ul>${extra}${endBtn ? `<button class="endb">${endBtn}</button>` : ""}<div class="tap">${pick ? "" : auto ? "TAP TO SKIP" : "TAP TO CARRY ON"}</div>`;
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add("on"));
     let ready3 = false;
@@ -5455,28 +5455,15 @@ var LEVELS = [
 ];
 n64(true);
 var FINAL = true;
-var SCREEN_MSG = "MOVIE UNLOCKED! CONTACT ADAM TO SCHEDULE A SCREENING.";
-var SCREEN_POP = "After a hugely successful opening day, the movie has gone back for redevelopment.<br><br>The studio is currently searching for writers, voice actors and a composer.<br><br>Think you've got what it takes?<br><span style='display:block;margin-top:6px;line-height:1.5'>APPLY NOW AT:<br><b>Henshaws Studios</b><br><b>The Henshaws WhatsApp Group Chat</b></span>";
-var ROLES = [["WRITER", "a writer"], ["VOICE ACTOR", "a voice actor"], ["COMPOSER", "the composer"]];
-function applyFor(role) {
-  const text = `I finished The Henshaws! I hear the movie has gone back for redevelopment, and I'd like to apply to be ${role}.`;
-  const thanks = () => card("APPLICATION SENT?", "Post it to Henshaws Studios (The Henshaws WhatsApp Group Chat), and the studio will be in touch.", [["OK", () => {
-  }]]);
-  if (navigator.share) {
-    navigator.share({ text }).then(thanks, (e) => {
-      if (e && e.name === "AbortError") return;
-      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-      thanks();
-    });
-    return;
-  }
-  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-  thanks();
-}
-var roles = () => card("WHICH ROLE?", "Pick the job you want. Your phone opens a ready-made message to send to:<br><span style='display:block;margin-top:6px;line-height:1.5'><b>Henshaws Studios</b><br><b>The Henshaws WhatsApp Group Chat</b></span>", [...ROLES.map(([l, r]) => [l, () => applyFor(r)]), ["BACK", () => screening(), "alt"]]);
-var screening = () => card("SCHEDULE A SCREENING", SCREEN_POP, [["I'M INTERESTED", roles], ["OK", () => {
+var CASTING_URL = "https://adleary81.github.io/The-Henshaws/casting.html";
+var REDEV_POP = "After a hugely successful opening day, the movie has gone back for redevelopment.<br><br>The studio is currently searching for writers, voice actors and a composer.<br><br>Think you've got what it takes?";
+var openCasting = () => {
+  if (location.hostname === "adleary81.github.io") location.href = "casting.html";
+  else window.open(CASTING_URL, "_blank", "noopener");
+};
+var redevelopment = () => card("REDEVELOPMENT", REDEV_POP, [["SEE THE CASTING CALL", openCasting], ["BACK", () => {
 }, "alt"]]);
-var filmHtml = () => '<div class="code">\u{1F513} MOVIE UNLOCKED!<br>' + SCREEN_POP + "</div>";
+var filmHtml = () => `<div class="code">\u{1F513} REDEVELOPMENT UNLOCKED!<br>You'll find it at the bottom of the level page.</div>`;
 var SAVE_KEY = FINAL ? "henshaws_final" : "henshaws";
 var save = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
 var doneArr = () => [1, 2, 3, 4].map((n) => !!save["done" + n]);
@@ -5569,22 +5556,6 @@ function showHub(page = "main") {
   if (FINAL) {
     const ob = document.getElementById("watchBtn");
     if (ob) ob.remove();
-    const all = doneArr().every(Boolean), wb = document.createElement("button");
-    wb.id = "watchBtn";
-    wb.className = "m64 alt" + (all ? " open" : " locked");
-    const label = () => all ? "\u{1F3AC} SCHEDULE A SCREENING<small>MOVIE UNLOCKED! CONTACT ADAM</small>" : "\u{1F512} THE SHORT MOVIE<small>COMPLETE THE GAME TO UNLOCK IT</small>";
-    wb.innerHTML = label();
-    let tmo = 0;
-    wb.onclick = () => {
-      if (all) {
-        screening();
-        return;
-      }
-      wb.classList.add("nudge");
-      clearTimeout(tmo);
-      tmo = setTimeout(() => wb.classList.remove("nudge"), 600);
-    };
-    $("watchSlot").appendChild(wb);
   } else cineReady.then(() => {
     {
       const ob = document.getElementById("watchBtn");
@@ -5621,9 +5592,9 @@ function showHub(page = "main") {
   if (FINAL) {
     const all = doneArr().every(Boolean), b = document.createElement("button");
     b.className = "lv film" + (all ? "" : " locked");
-    b.innerHTML = `<span class="n">THE REWARD \xB7 ONE CAN SHORT</span><span class="t">${all ? "SCHEDULE A SCREENING" : "THE SHORT MOVIE"}</span><span class="d">${all ? SCREEN_MSG : "LOCKED. COMPLETE THE GAME TO UNLOCK THE SHORT MOVIE."}</span><span class="pad">${all ? "\u{1F3AC}" : "\u{1F512}"}</span>`;
+    b.innerHTML = `<span class="n">NEW \xB7 HENSHAWS STUDIOS</span><span class="t">REDEVELOPMENT</span><span class="d">${all ? "THE MOVIE HAS GONE BACK FOR REDEVELOPMENT. THE STUDIO IS HIRING." : "LOCKED. COMPLETE THE GAME TO UNLOCK IT."}</span><span class="pad">${all ? "\u{1F3AC}" : "\u{1F512}"}</span>`;
     b.onclick = () => {
-      if (all) screening();
+      if (all) redevelopment();
     };
     L.appendChild(b);
   }
@@ -5635,7 +5606,7 @@ function showHub(page = "main") {
       rb.id = "restartAll";
       rb.className = "m64 alt";
       rb.textContent = "\u21BA RESTART FROM THE BEGINNING";
-      rb.onclick = () => card("START AGAIN?", "This locks the levels and the short movie again, and you play from level 1.", [["YES, START AGAIN", () => {
+      rb.onclick = () => card("START AGAIN?", "This locks the levels and the redevelopment again, and you play from level 1.", [["YES, START AGAIN", () => {
         for (const n of [1, 2, 3, 4]) delete save["done" + n];
         store();
         showHub("levels");
