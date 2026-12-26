@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>/* (user, 26 Dec 09:20) opening or refreshing the game link shows the casting call first; its BACK TO THE GAME link comes back with ?home=1 */
-if(!/[?&]home=1/.test(location.search)){location.replace('casting.html')}else{history.replaceState(null,'',location.pathname)}</script>
+<script>/* (user, 26 Dec 10:11) the game link opens the title page again (no jump to the casting call); tidy the casting page's ?home=1 */
+if(/[?&]home=1/.test(location.search)){history.replaceState(null,'',location.pathname)}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="The Henshaws"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
