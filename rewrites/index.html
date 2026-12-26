@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#01030a">
+<title>The Henshaws: The Rewrites</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Russo+One&family=Tilt+Neon&family=Courier+Prime:wght@400;700&family=Inter:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<main id="title">
+  <h1><span>THE</span>HENSHAWS</h1>
+  <p class="neon">THE REWRITES</p>
+  <p class="lead">After a hugely successful opening day, the movie has gone back for redevelopment. Read the script, change anything you like, and send your rewrites to Adam.</p>
+  <h2>WHO ARE YOU?</h2>
+  <div id="parts"></div>
+</main>
+
+<main id="script" hidden>
+  <header><button id="back" class="link">&#9664;&#xFE0E; BACK</button><button id="mine" class="link" aria-pressed="false"></button></header>
+  <div id="paper">
+    <h2>ONE CAN SHORT</h2>
+    <p class="by">From an idea by Nathan</p>
+    <p class="tip">Tap any line to rewrite it.</p>
+    <button id="wanted" type="button"><b>WRITERS WANTED</b>One scene isn’t working: how the Henshaws get their goth clothes. Can you do better?</button>
+    <div id="scenes"></div>
+    <section id="bigBox">
+      <h3>ANYTHING ELSE?</h3>
+      <label for="big">New scenes, jokes, a better ending: anything goes.</label>
+      <textarea id="big" rows="5" maxlength="4000"></textarea>
+    </section>
+  </div>
+</main>
+
+<div id="bar" hidden><p id="tally" role="status"></p><button id="send" class="gold">SEND TO ADAM</button></div>
+
+<main id="sent" hidden>
+  <img id="sentFace" alt="" width="150" height="150">
+  <p class="neon">REWRITES IN!</p>
+  <p id="sentLead" class="lead"></p>
+  <button id="copy" class="btn">COPY MY REWRITES</button>
+  <button id="more" class="link">BACK TO THE SCRIPT</button>
+</main>
+<script src="lines.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
