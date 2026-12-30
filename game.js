@@ -5455,6 +5455,10 @@ var LEVELS = [
 ];
 n64(true);
 var FINAL = true;
+var FILM_LINK = "https://youtu.be/rL2oPtwU-zg";
+var openFilm = () => {
+  if (FILM_LINK) window.open(FILM_LINK, "_blank", "noopener");
+};
 var CASTING_URL = "https://adleary81.github.io/The-Henshaws/casting.html";
 var REDEV_POP = "After a hugely successful test screening, the movie that had been made about the Henshaws' fateful night of 2005 has gone back for redevelopment.<br><br>The studio is currently searching for voice actors, writers and a composer.<br><br>Think you've got what it takes?";
 var openCasting = () => {
@@ -5557,6 +5561,12 @@ function showHub(page = "main") {
   if (FINAL) {
     const ob = document.getElementById("watchBtn");
     if (ob) ob.remove();
+    const wb = document.createElement("button");
+    wb.id = "watchBtn";
+    wb.className = "m64 alt open";
+    wb.innerHTML = "\u{1F3AC} WATCH THE SHORT FILM<small>OPENS ON YOUTUBE \xB7 CAST IT TO YOUR TV</small>";
+    wb.onclick = openFilm;
+    $("watchSlot").appendChild(wb);
   } else cineReady.then(() => {
     {
       const ob = document.getElementById("watchBtn");
@@ -5588,6 +5598,13 @@ function showHub(page = "main") {
     b.onclick = () => {
       if (!locked(l.n)) startLevel(l.n);
     };
+    L.appendChild(b);
+  }
+  if (FINAL) {
+    const b = document.createElement("button");
+    b.className = "lv film";
+    b.innerHTML = `<span class="n">THE SHORT FILM \xB7 ONE CAN SHORT</span><span class="t">WATCH THE SHORT FILM</span><span class="d">THE WHOLE NIGHT AS A FILM. OPENS ON YOUTUBE, SO YOU CAN CAST IT TO YOUR TV.</span><span class="pad">\u{1F3AC}</span>`;
+    b.onclick = openFilm;
     L.appendChild(b);
   }
   if (FINAL) {
